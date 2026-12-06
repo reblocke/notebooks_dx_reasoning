@@ -1473,3 +1473,18 @@ snapshots, fixture identities, narration and subtitle coverage, review records,
 and the 1,791 inventoried earlier artifact files. The latter remain unchanged.
 The films' source changes were squash-merged in PR #3; this completion record
 does not change any rendered producer input.
+
+## Goal 07 · Covariate adjustment in randomized trials · December 6, 2026
+
+The reviewed local master contains all 22 scenes, 48 kHz mono narration, and a selectable English subtitle track. The Mini package is under `/Volumes/LOCKE STATION/diagnostic-reasoning/covariate-adjustment/07_covariate_adjustment_clinical_v1/`. It contains the 1080p/30 MP4, SRT/VTT, transcript with mathematical notes and sources, reviewed manifest, frozen producer inputs, and an index of all standalone chapter previews. [Render and review commands](../../animations/README.md#covariate-adjustment-in-randomized-trials)
+
+| Check | Production evidence |
+|---|---|
+| Runtime and frames | 643.533 seconds, 9,653 preview frames and 19,306 final frames. Both exports passed complete A/V decoding and per-frame timestamp checks. |
+| Captions | All 172 embedded entries matched the authored phrases and times. AVPlayer selected and disabled the English track. |
+| Scientific verification | The independent reference and direct CSV calculations reproduced all 70 height allocations and 12,870 BP allocations, heterogeneous-effect centering, the adverse allocation, standardized means, conditional and marginal odds ratios, and hypothetical larger-trial intervals. The state audit checked 65 displayed states, including 792 participant marks. |
+| Chapter verification | Each CA-01–22 preview rendered independently and matched its corresponding master states, PCM samples and caption sample boundaries. The corrected six-scene pilot matched all 18 of its settled states. |
+| Regression checks | 109 animation tests and 17 visual checks passed. The marker regression reproduced a transient collapse when swapping trial arms and verified the repair. |
+| Playback and listening | The user accepted the pilot pace, full preview and corrected final after watching. The corrected preview preserved the approved AAC, WAV, script, sidecars and timing. Its labels and marker transitions were inspected and it played through at 1× with English selected in a muted AVPlayer check. Listening judgments came from the user. Final frames were also inspected at 1080p and 720p. |
+
+Final movie SHA-256 is `3213db1122284aa99a76d58d210c0068ebda692971e97a96dabab0eeb06b7e70`. The producer source is commit `6a9ac2b` on `codex/covariate-adjustment`. The speech compiler was adapted from the entropy-film revision at `8fa1888`. The finalizer verified matching preview and final producer inputs and recorded `reviewed` with an empty pending-gates list.
