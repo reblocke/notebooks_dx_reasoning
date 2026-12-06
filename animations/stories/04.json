@@ -1,0 +1,115 @@
+[
+  {
+    "id": "predict",
+    "title": "One patient’s entropy returns to its starting value",
+    "caption": "One of three causes accounts for this patient's effusion.",
+    "phrases": [
+      "Heart failure starts at eighty percent, well ahead of the other two causes.",
+      "After four findings, entropy ends exactly where it started.",
+      "Would you keep the same working diagnosis?"
+    ]
+  },
+  {
+    "id": "switch",
+    "title": "The leading diagnosis changes places",
+    "caption": "Both distributions have 0.922 bits of entropy. Different causes lead.",
+    "phrases": [
+      "Compare the probabilities instead of the entropy score alone.",
+      "Heart failure falls from eighty percent to ten. Pneumonia rises to eighty.",
+      "The probability pattern is the same, but the labels have traded places.",
+      "You learned something that the single uncertainty score cannot show."
+    ],
+    "events": [
+      [
+        "switch_leader",
+        2,
+        13
+      ]
+    ]
+  },
+  {
+    "id": "map",
+    "title": "Each point is a complete differential",
+    "caption": "Markers are observations. The lines connect successive beliefs.",
+    "phrases": [
+      "A point inside this triangle divides probability among all three causes.",
+      "Near the center, support is spread out. Near a corner, one cause leads.",
+      "The markers record observed findings. The lines connect those updates.",
+      "For these examples, findings are independent given the true cause."
+    ],
+    "events": [
+      [
+        "map_path",
+        3,
+        14
+      ]
+    ]
+  },
+  {
+    "id": "windows",
+    "title": "One patient, three encounter windows",
+    "caption": "The middle state already includes the first two findings.",
+    "phrases": [
+      "Look again at the patient whose leading diagnosis changed.",
+      "Through finding two, the top two causes draw closer. Entropy rises.",
+      "Start there and follow findings three and four. Entropy falls.",
+      "Across the full encounter the changes cancel, even as the leader switches."
+    ],
+    "events": [
+      [
+        "early_window",
+        2,
+        6
+      ],
+      [
+        "late_window",
+        3,
+        6
+      ],
+      [
+        "full_window",
+        4,
+        6
+      ]
+    ]
+  },
+  {
+    "id": "paths",
+    "title": "Three other patients follow different paths",
+    "caption": "Use the same probability and entropy scales in every panel.",
+    "phrases": [
+      "Now compare three different patients, each starting with their own prior.",
+      "In the first, findings concentrate support on heart failure.",
+      "In the next, findings against heart failure reopen the differential.",
+      "In the last, several causes stay plausible after four findings."
+    ],
+    "events": [
+      [
+        "converge",
+        2,
+        9
+      ],
+      [
+        "reopening",
+        3,
+        9
+      ],
+      [
+        "ambiguous",
+        4,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "apply",
+    "title": "Can a rising curve tell you reasoning went wrong?",
+    "caption": "Read the probabilities, the observed evidence, and the encounter window.",
+    "phrases": [
+      "A colleague sees increasing entropy and asks where the reasoning failed.",
+      "First ask which causes moved and which findings supported the shift.",
+      "A wider differential may be exactly what those findings justify.",
+      "The direction of the curve alone cannot grade an encounter."
+    ]
+  }
+]

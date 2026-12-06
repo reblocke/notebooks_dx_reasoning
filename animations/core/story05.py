@@ -4,8 +4,10 @@ from pathlib import Path
 from .math import binary_update
 
 
-def story():
-    fixture = json.loads((Path(__file__).resolve().parents[1]/'data/test_results_fixtures.json').read_text())['goal_05']
+def story(fixture_path=None):
+    if fixture_path is None:
+        fixture_path = Path(__file__).resolve().parents[1]/'data/test_results_fixtures.json'
+    fixture = json.loads(fixture_path.read_text())['goal_05']
     profiles = {}
     for row in fixture['profiles']:
         se, sp = (row[k]['numerator']/row[k]['denominator'] for k in ('sensitivity', 'specificity'))

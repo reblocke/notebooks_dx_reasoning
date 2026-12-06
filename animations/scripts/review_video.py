@@ -134,6 +134,9 @@ def main():
         print(json.dumps(strict,indent=2))
         return
     frames=root/f'{args.slug}_{args.quality}_keyframes';frames.mkdir(exist_ok=True)
+    if timing.get('speech_timeline_version'):
+        from core.boundary_review import inspect_cuts
+        inspect_cuts(movie, timing, fps, frames, root / f'{args.slug}_{args.quality}_cuts.json')
     images=[]
     for cue in timing['cues']:
         sample=cue.get('review_time',(cue['start']+cue['end'])/2)

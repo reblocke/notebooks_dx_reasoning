@@ -1,5 +1,7 @@
 # Diagnostic-reasoning films: implementation plan and execution log
 
+The current six-film release is recorded under [December 6, 2026](#six-revised-clinical-films-accepted--december-6-2026).
+
 Prepared 2026-10-31; Mini production updated 2026-11-01. The four original silent
 films and historical artifacts are preserved. All four narrated clinical cuts
 now have preview and 1080p exports, version-3 strict receipts, inspected frames,
@@ -1473,6 +1475,39 @@ snapshots, fixture identities, narration and subtitle coverage, review records,
 and the 1,791 inventoried earlier artifact files. The latter remain unchanged.
 The films' source changes were squash-merged in PR #3; this completion record
 does not change any rendered producer input.
+
+### Six revised clinical films accepted — December 6, 2026
+
+Each revised film opens with a prediction, works through the relevant counts or
+probabilities, and ends with a question that applies the result. The examples,
+assumptions and answers are in the [six-film teaching guide](six_film_revision.md).
+The reviewer watched each preview and 1080p final at normal speed with sound
+and accepted each separately. All six package manifests record `reviewed`.
+
+| Package in `animations/output/` | Seconds | Spoken phrases | Slide changes | Final movie SHA-256 |
+|---|---:|---:|---:|---|
+| `01_uncertainty_increases_clinical_v3` | 94.47 | 26 | 5 | `acf08da478065b23e825e183b8405753f7d6f66fb1d6bc1a434f3f82579c4d7c` |
+| `02_coordinate_systems_clinical_v3` | 85.40 | 24 | 5 | `50b3d15ca8ef1c56a6bdfd30d094a00f3ee84128ac112d98cbc54a70ef17d1d3` |
+| `03_entropy_area_clinical_v3` | 80.20 | 21 | 5 | `8b3e905750f287cedfc3b51ac0f1119387c8ccd3c90bbc74546458ed5be57766` |
+| `04_trajectory_atlas_clinical_v3` | 89.87 | 23 | 5 | `93ac9bbc74e7cc9c2a7fcbc0378827930036c200efd3a26aed53384e56eb83ce` |
+| `05_test_results_clinical_v2` | 153.87 | 37 | 7 | `bfc4b1aed731381427fcd417d0d49c9684d3f285fc5e33befa3eb67e87ea80bb` |
+| `06_beliefs_actions_clinical_v2` | 157.27 | 40 | 8 | `4120f43cfe06b16988717e741558e037cd659b65ecf0b7213770ddb0d39a3e25` |
+
+All 35 slide changes landed on the first shared video frame after the outgoing
+narration segment. Rounding to this frame added at most 64.1 ms after the
+segment's protected end. The frames on both sides of every cut contained the
+intended slide. Each closing composition stayed on screen for one second after
+its last shared speech boundary.
+
+Strict decoding verified 9,916 preview frames and 19,832 final frames.
+Native and 720p frame inspection covered the worked examples and last frames.
+For each film, the package check matched both movies to their respective
+review records, frozen producer sources, audio, timing and subtitles. Films
+01 and 02 retain the renderer used for their accepted exports. Their source
+timestamps were already within tolerance before film 03 needed the clip-joining
+fallback. The checks passed for all 127 animation tests, 14 Manim geometry
+tests and 1,972 fixture checks. All 7,037 inventoried files from earlier
+editions matched their baseline SHA-256 values.
 
 ## Goal 07 · Covariate adjustment in randomized trials · December 6, 2026
 

@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import sys
 import time
+from fractions import Fraction
+from itertools import pairwise
 from core.provenance import capture_render_sources, digest
 from core.films import resolve_film
 from core.frame_time import frame_count
@@ -18,18 +20,23 @@ RESERVE = 5 * 2**30
 CLINICAL_HEADROOM = 256 * 2**20
 
 
+class SourceTimestampError(ValueError):
+    """The source has all expected frames but their timestamps miss the grid."""
+
+
 def check_source_cadence(frames, time_base, fps, duration):
     """Allow sub-millisecond concat rounding, never missing or displaced frames."""
-    from fractions import Fraction
     expected = frame_count(duration, fps)
     if len(frames) != expected:
         raise ValueError('Source video frame count differs from the story duration')
     tick = Fraction(time_base)
+    if tick <= 0:
+        raise ValueError('Source video has an invalid time base')
     errors = [abs(int(frame['best_effort_timestamp']) * tick - Fraction(i, fps))
               for i, frame in enumerate(frames)]
     maximum = max(errors)
-    if tick <= 0 or maximum > Fraction(1, 1000):
-        raise ValueError('Source video cadence differs by more than concat rounding')
+    if maximum > Fraction(1, 1000):
+        raise SourceTimestampError('Source video cadence differs by more than concat rounding')
     return {'frame_count': len(frames), 'maximum_timestamp_error_seconds': float(maximum),
             'allowed_timestamp_error_seconds': .001}
 
@@ -40,6 +47,45 @@ def inspect_source_cadence(movie, fps, duration):
                'frame=best_effort_timestamp:stream=time_base', '-of', 'json', str(movie)]
     data = json.loads(subprocess.check_output(command, text=True, stderr=subprocess.PIPE))
     return check_source_cadence(data['frames'], data['streams'][0]['time_base'], fps, duration)
+
+
+def spoken_render_source(movie, scene, timing, fps):
+    """Join Manim's own clips at authored times if their container durations drift."""
+    duration = timing['duration_seconds']
+    try:
+        return movie, inspect_source_cadence(movie, fps, duration)
+    except SourceTimestampError:
+        pass
+
+    # Each play or wait produces one partial. Touching events and cues share
+    # their boundary, and adding static objects does not produce a partial.
+    boundaries = sorted({frame for row in timing['cues'] + timing['events']
+                         for frame in (row['start_frame'], row['end_frame'])})
+    grid = timing['grid_fps']
+    if boundaries[0] != 0 or boundaries[-1] != frame_count(duration, grid):
+        raise ValueError('Spoken scene boundaries do not cover the source')
+    manifest = movie.parent / 'partial_movie_files' / scene / 'partial_movie_file_list.txt'
+    entries = [line for line in manifest.read_text().splitlines()
+               if line.strip() and not line.startswith('#')]
+    if len(entries) != len(boundaries) - 1 or not all(line.startswith('file ') for line in entries):
+        raise ValueError('Manim clip list differs from the spoken plays and waits')
+
+    # Round absolute boundaries to FFmpeg's microsecond grid before taking
+    # differences, so rounding cannot accumulate across many partial movies.
+    micros = [round(Fraction(frame * 1_000_000, grid)) for frame in boundaries]
+    lines = ['ffconcat version 1.0']
+    for entry, (start, end) in zip(entries, pairwise(micros), strict=True):
+        lines.extend((entry, f'duration {(end - start) / 1_000_000:.6f}'))
+    exact_manifest = manifest.with_name('speech_durations.ffconcat')
+    exact_manifest.write_text('\n'.join(lines) + '\n')
+    joined = movie.with_suffix('.speech.mp4')
+    command = ['ffmpeg', '-v', 'error', '-xerror', '-y', '-f', 'concat', '-safe', '0',
+               '-i', str(exact_manifest), '-map', '0:v:0', '-c:v', 'copy', str(joined)]
+    subprocess.run(command, check=True)
+    # Keep the same count and timestamp checks on the actual remux input.
+    record = inspect_source_cadence(joined, fps, duration)
+    record.update(concat_manifest=str(exact_manifest), concat_command=command)
+    return joined, record
 
 
 def clinical_timing(goal):
@@ -181,6 +227,11 @@ def render(args, film, slug):
     if args.goal == '07':
         from core.story07_clinical import prepare_selection
         cues, timing = prepare_selection(ROOT, ROOT / 'output', film, args.scene)
+    elif film.storyboard:
+        from core.speech_timeline import prepare
+        output = ROOT / 'output' / slug
+        output.mkdir(parents=True, exist_ok=True)
+        cues, timing = prepare(film, ROOT, output)
     elif args.goal != 'preflight':
         from core.cues import write_sidecars
         data = importlib.import_module(film.story_module).story()
@@ -274,14 +325,18 @@ def render(args, film, slug):
             raise RuntimeError("Expected exactly one complete preflight export.")
         if clinical:
             video_options = ['-c:v', 'copy']
-            if args.goal in ('05', '06', '07'):
+            video_input = rendered[0]
+            if film.storyboard or args.goal in ('05', '06', '07'):
                 # Manim's concatenated partials can carry millisecond-container
                 # rounding. Preserve every decoded frame on the exact CFR grid.
-                source_cadence = inspect_source_cadence(rendered[0], fps, cues[-1].end)
+                if film.storyboard:
+                    video_input, source_cadence = spoken_render_source(video_input, scene, timing, fps)
+                else:
+                    source_cadence = inspect_source_cadence(video_input, fps, cues[-1].end)
                 video_options = ['-vf', f'setpts=N/({fps}*TB)', '-r', str(fps),
                                  '-fps_mode', 'cfr', '-c:v', 'libx264', '-crf', '18',
                                  '-pix_fmt', 'yuv420p']
-            mux_inputs = ['-i', str(rendered[0]), '-i', str(snapshot / f'{slug}_narration.wav')]
+            mux_inputs = ['-i', str(video_input), '-i', str(snapshot / f'{slug}_narration.wav')]
             mux_maps = ['-map', '0:v:0', '-map', '1:a:0']
             subtitle_options = []
             destination = output / f'{name}.mp4'

@@ -20,15 +20,15 @@ def source_files_for_film(root, slug, scene, audio_expected):
     if scene != film.scene or audio_expected != film.narrated:
         raise ValueError('Scene/audio does not match registered film')
     names = ['pyproject.toml', 'uv.lock', 'manim.cfg', 'render.py',
-             'core/__init__.py', 'core/frame_time.py', film.fixture_path, 'core/math.py',
-             'core/components.py', 'core/cues.py', 'core/provenance.py', 'core/films.py',
+             'core/__init__.py', film.fixture_path, 'core/math.py',
+             'core/components.py', 'core/frame_time.py', 'core/cues.py', 'core/provenance.py', 'core/films.py',
              'scripts/review_video.py', 'scripts/finalize_film.py']
     if slug != 'preflight':
         names.append(f'core/story{film.goal}.py')
     names.append(f'scenes/{scene}')
     names.extend(film.dependencies)
     if audio_expected:
-        names.extend([f'core/story{film.goal}_clinical.py', 'core/narration.py',
+        names.extend([film.storyboard or f'core/story{film.goal}_clinical.py', 'core/narration.py',
                       'core/voice_config.py', 'core/subtitles.py'])
     names = list(dict.fromkeys(names))
     return [root / name for name in names]

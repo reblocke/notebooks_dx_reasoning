@@ -1,0 +1,113 @@
+[
+  {
+    "id": "predict",
+    "title": "A positive result has LR 3",
+    "caption": "A patient starts at 10%. What does the factor of three multiply?",
+    "phrases": [
+      "You put the chance of pneumonia at ten percent.",
+      "A hypothetical positive finding is three times as likely with pneumonia",
+      "as it is without pneumonia. Does ten percent become thirty percent?"
+    ]
+  },
+  {
+    "id": "odds",
+    "title": "Count people on both sides of the odds",
+    "caption": "One to three odds means one affected person among four, or 25%.",
+    "phrases": [
+      "Ten percent means one person with pneumonia for every nine without it.",
+      "The positive result multiplies those odds by three.",
+      "Three to nine simplifies to one to three.",
+      "One among four people has pneumonia. That is twenty-five percent."
+    ],
+    "events": [
+      [
+        "multiply",
+        2,
+        12
+      ],
+      [
+        "convert",
+        4,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "patients",
+    "title": "Apply the same positive result to three patients",
+    "caption": "The changes are 15, 25, and about 6.43 percentage points.",
+    "phrases": [
+      "Now start three patients at ten, fifty, and ninety percent.",
+      "Give each the same positive result with likelihood ratio three.",
+      "They reach twenty-five, seventy-five, and about ninety-six percent.",
+      "Even the changes in percentage points differ."
+    ],
+    "events": [
+      [
+        "move_probability",
+        2,
+        18
+      ]
+    ]
+  },
+  {
+    "id": "factor",
+    "title": "Read the same update in odds",
+    "caption": "Each patient’s odds triple, including the patient starting at 90%.",
+    "phrases": [
+      "What is the same in all three patients?",
+      "One to nine becomes one to three. Even odds become three to one.",
+      "Nine to one becomes twenty-seven to one. Every pair has the same multiplier."
+    ],
+    "events": [
+      [
+        "move_odds",
+        2,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "logs",
+    "title": "Natural log odds turn the multiplier into a distance",
+    "caption": "On a common log-odds scale, all three shifts equal ln(3).",
+    "phrases": [
+      "Now mark the same starting and ending beliefs on a log-odds ruler.",
+      "Taking the natural log converts multiplication by three into addition.",
+      "Each marker travels about one point one log-odds units.",
+      "We changed the ruler. Each patient still had just one finding."
+    ],
+    "events": [
+      [
+        "move_logs",
+        2,
+        18
+      ]
+    ]
+  },
+  {
+    "id": "apply",
+    "title": "Would a negative result undo the positive?",
+    "caption": "To undo ×3, the negative LR among first-positive patients must be ⅓.",
+    "phrases": [
+      "To undo this calculation, divide the updated odds by three.",
+      "Would a second, negative result take you back to the start?",
+      "Look only at patients whose first result was positive.",
+      "How often is their second test negative if they have pneumonia?",
+      "Divide that rate by the negative rate among those without pneumonia.",
+      "Only if this ratio is one third does the negative undo the positive."
+    ],
+    "events": [
+      [
+        "inverse",
+        1,
+        14
+      ],
+      [
+        "conditional_rates",
+        3,
+        8
+      ]
+    ]
+  }
+]

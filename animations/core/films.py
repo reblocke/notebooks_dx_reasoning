@@ -1,5 +1,5 @@
 """Explicit routes and approved scientific input identities. No scene imports."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 
 
@@ -17,6 +17,7 @@ class Film:
     fixture_path: str = 'data/manim_fixtures.json'
     fixture_hash: str = LEGACY_FIXTURE_HASH
     dependencies: tuple[str, ...] = ()
+    storyboard: str | None = None
 
     @property
     def narrated(self):
@@ -47,6 +48,21 @@ for goal, stem, cls, fixture, sha, extra in [
         ('core/teaching_scene.py', 'core/subtitles.py') + extra)
 
 
+HISTORICAL_CLINICAL = {film.slug: film for film in FILMS.values() if film.narrated}
+for previous in HISTORICAL_CLINICAL.values():
+    version = 3 if previous.goal in ('01', '02', '03', '04') else 2
+    extras = tuple(name for name in previous.dependencies if name != 'core/teaching_scene.py')
+    revision = replace(previous, slug=previous.slug.rsplit('_v', 1)[0] + f'_v{version}',
+                       scene=f'revised_{previous.goal}.py', scene_class='RevisedClinicalFilm',
+                       story_module=f'core.story{previous.goal}', storyboard=f'stories/{previous.goal}.json',
+                       dependencies=extras + ('core/spoken_scene.py', 'core/speech_timeline.py',
+                                               'core/frame_time.py', 'core/boundary_review.py'))
+    if previous.goal == '05':
+        revision = replace(revision, fixture_path='data/test_results_fixtures_v2.json',
+                           fixture_hash='f448ba4bfd522cefb4a1221b3d1c94304e7c43da85d22b06b496de03b832af87')
+    FILMS[previous.goal, previous.cut] = revision
+
+
 CA_DATA = 'data/covariate_adjustment/'
 FILMS['07', 'clinical'] = Film(
     '07', 'clinical', '07_covariate_adjustment_clinical_v1',
@@ -68,6 +84,8 @@ def resolve_film(goal, cut=None):
 
 
 def film_for_slug(slug):
+    if slug in HISTORICAL_CLINICAL:
+        return HISTORICAL_CLINICAL[slug]
     for film in FILMS.values():
         if film.slug == slug:
             return film

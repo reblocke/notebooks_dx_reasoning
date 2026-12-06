@@ -27,6 +27,11 @@ PYTHONPATH=animations python -m unittest discover -s animations/visual_checks -p
 
 The strict review decodes every frame, checks its timestamp, and compares every embedded subtitle with the authored SRT. The state audit uses the frozen CSVs to check participant IDs, values and plotted coordinates, including the CA-06 scatterplot and both CA-18 predictions for each participant. To audit a moved package, pass `--package /path/to/package` in place of `--slug`. Keep playback and listening review in the preview and final probes. The finalizer requires a current passing state audit for each quality and records both receipts in the release manifest. If revising spoken text, retain the previous audio and delivery candidates under a separate version before generating new narration.
 
+## Films 01–06
+
+The current narrated editions use measured speech to time each slide change. See the [six-film teaching and production guide](../docs/manim/six_film_revision.md) for the audit, versions and commands. The production notes below refer to earlier editions.
+
+
 ## New full-length clinical films: 05 and 06
 
 The new specifications and implementation addendum are in
