@@ -67,4 +67,4 @@ class RevisedClinicalFilm(SpokenScene):
         p=self.model['states']['R2']['p']
         self.add(axes(),rectangles(p,(0,)),rare_a_leader(p),
                  column(['1% probability','6.64 bits of surprise','0.066 bits of entropy','How harmful would a miss be?'],
-                        3.8,top=1.55,gap=.88,width=4.9,size=28))
+                        4.4,top=1.55,gap=.88,width=4.8,size=28))
