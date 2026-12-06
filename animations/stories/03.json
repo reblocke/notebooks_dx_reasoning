@@ -1,0 +1,108 @@
+[
+  {
+    "id": "predict",
+    "title": "Which diagnosis contributes more uncertainty?",
+    "caption": "A rarer diagnosis has greater surprise if it is eventually confirmed.",
+    "phrases": [
+      "Suppose the chance of a cardiac cause falls from ten percent to one.",
+      "Finding out it really was cardiac would now be more surprising.",
+      "Does that make its contribution to our uncertainty bigger?"
+    ]
+  },
+  {
+    "id": "build",
+    "title": "Measure the width as well as the height",
+    "caption": "Contribution = probability × surprise, measured in bits.",
+    "phrases": [
+      "The rectangle’s width is the probability of a cardiac cause.",
+      "Its height measures how surprising it would be to learn that cause.",
+      "At ten percent, the surprise is about three point three bits.",
+      "Multiply width by height. Its contribution is about a third of a bit."
+    ],
+    "events": [
+      [
+        "height",
+        2,
+        8
+      ],
+      [
+        "product",
+        4,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "rare",
+    "title": "Watch the same rectangle narrow",
+    "caption": "10% × 3.32 ≈ 0.332 bits.  1% × 6.64 ≈ 0.066 bits.",
+    "phrases": [
+      "Slide the cardiac probability down to one percent.",
+      "The rectangle gets twice as tall but only one tenth as wide.",
+      "Its area falls from about zero point three three to zero point zero seven bits.",
+      "A large surprise contributes little on average when it is very unlikely."
+    ],
+    "events": [
+      [
+        "narrow",
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "id": "sum",
+    "title": "Add the contributions across the differential",
+    "caption": "At 50%, 25%, and 25%, each diagnosis contributes 0.50 bits.",
+    "phrases": [
+      "Try a different distribution. One half, one quarter, one quarter.",
+      "The half-probability cause has one bit of surprise.",
+      "Each quarter-probability cause has two bits. Which rectangle is largest?",
+      "The three areas are equal. They add to one and a half bits of entropy."
+    ],
+    "events": [
+      [
+        "all_areas",
+        3,
+        10
+      ],
+      [
+        "sum_areas",
+        4,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "maximum",
+    "title": "Where is total entropy highest?",
+    "caption": "Across three fixed causes, equal probabilities maximize total entropy.",
+    "phrases": [
+      "Across the same three causes, equal probabilities maximize total area.",
+      "Concentrate ninety percent on one cause and the total area shrinks.",
+      "A finding can spread those probabilities again, increasing entropy."
+    ],
+    "events": [
+      [
+        "concentrate",
+        2,
+        16
+      ],
+      [
+        "reopen",
+        3,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "apply",
+    "title": "How much would it matter to miss a rare diagnosis?",
+    "caption": "Entropy describes uncertainty. A decision also requires consequences.",
+    "phrases": [
+      "Suppose missing that one-percent diagnosis would cause serious harm.",
+      "Its contribution to entropy is still small.",
+      "To decide what to do, you also need the consequences of missing it."
+    ]
+  }
+]

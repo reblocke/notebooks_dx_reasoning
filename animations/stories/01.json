@@ -1,0 +1,108 @@
+[
+  {
+    "id": "prior",
+    "title": "Will a useful result narrow this differential?",
+    "caption": "Before sampling fluid, heart failure has 90% of the probability.",
+    "phrases": [
+      "Imagine three possible causes for a pleural effusion.",
+      "In this teaching case, exactly one is responsible.",
+      "You give heart failure ninety percent and each other cause five percent.",
+      "Would a useful fluid test make you more certain which cause it is?"
+    ]
+  },
+  {
+    "id": "finding",
+    "title": "The fluid meets exudative criteria",
+    "caption": "The same finding is nine times as likely under either alternative.",
+    "phrases": [
+      "The fluid is exudative. How well does that fit each explanation?",
+      "Suppose ten percent of heart failure effusions meet these criteria.",
+      "For pneumonia and malignancy, suppose ninety percent do.",
+      "The result gives each alternative a chance to catch up."
+    ],
+    "events": [
+      [
+        "rates",
+        2,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "condition",
+    "title": "Who is left among the exudative effusions?",
+    "caption": "Among 180 exudates, the 90 cardiac cases now account for half.",
+    "phrases": [
+      "Picture a thousand effusions with those starting proportions.",
+      "Among nine hundred cardiac cases, ninety have exudative fluid.",
+      "Of fifty pneumonia cases and fifty malignancies, forty-five of each do.",
+      "Restrict attention to those one hundred eighty exudates.",
+      "Their causes divide fifty, twenty-five, twenty-five percent."
+    ],
+    "events": [
+      [
+        "select",
+        2,
+        10
+      ],
+      [
+        "normalize",
+        4,
+        12
+      ]
+    ]
+  },
+  {
+    "id": "observed",
+    "title": "Three causes are now more evenly matched",
+    "caption": "Observed uncertainty rose from 0.569 to 1.500 bits.",
+    "phrases": [
+      "The leading diagnosis fell from ninety percent to fifty.",
+      "Entropy measures how spread out our probabilities are, in bits.",
+      "Here it rises from about zero point five seven to one point five.",
+      "Did ordering the test make sense before you knew this result?"
+    ],
+    "events": [
+      [
+        "compare",
+        2,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "expected",
+    "title": "Return to the moment before the result",
+    "caption": "Expected posterior entropy ≈ 0.358 bits, down from 0.569.",
+    "phrases": [
+      "Before the test, either outcome was possible.",
+      "Exudates make up eighteen percent of this population.",
+      "The other eighty-two percent are nearly all cardiac effusions.",
+      "Weight each outcome’s entropy by how often that outcome occurs.",
+      "The expected entropy falls to about zero point three six bits."
+    ],
+    "events": [
+      [
+        "branches",
+        2,
+        9
+      ],
+      [
+        "average",
+        4,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "apply",
+    "title": "What did the result teach you?",
+    "caption": "For this effusion, pneumonia and malignancy deserve another look.",
+    "phrases": [
+      "Return to the patient with exudative fluid. Was it reasonable to update?",
+      "Yes. The result weakened your leading explanation and reopened the others.",
+      "Expected information gain averages over every possible result.",
+      "An individual result can widen the differential."
+    ]
+  }
+]

@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import pytest
-from core.films import resolve_film, FILMS
+from core.films import resolve_film, film_for_slug
 from core.cues import Cue, validate_cues
 from core.subtitles import validate_segments, subtitle_rows
 from core.narration import write_narrated_sidecars
@@ -34,9 +34,10 @@ def test_concat_rounding_can_be_normalized_without_hiding_timeline_defects():
 
 
 @pytest.mark.parametrize('goal',['05','06'])
-def test_new_routes_timing_fixtures_and_source_isolation(goal,tmp_path):
-    film=resolve_film(goal)
-    assert film==resolve_film(goal,'clinical') and film.narrated
+def test_historical_routes_timing_fixtures_and_source_isolation(goal,tmp_path):
+    stem = 'test_results' if goal == '05' else 'beliefs_actions'
+    film = film_for_slug(f'{goal}_{stem}_clinical_v1')
+    assert film.narrated
     with pytest.raises(ValueError):resolve_film(goal,'original')
     assert fixture_contract(film.slug,film.scene)==(film.fixture_path,film.fixture_hash)
     assert digest(ROOT/film.fixture_path)==film.fixture_hash

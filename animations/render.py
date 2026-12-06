@@ -11,6 +11,7 @@ import sys
 import time
 from core.provenance import capture_render_sources, digest
 from core.films import resolve_film
+from core.frame_time import frame_count
 
 ROOT = Path(__file__).resolve().parent
 RESERVE = 5 * 2**30
@@ -20,8 +21,8 @@ CLINICAL_HEADROOM = 256 * 2**20
 def check_source_cadence(frames, time_base, fps, duration):
     """Allow sub-millisecond concat rounding, never missing or displaced frames."""
     from fractions import Fraction
-    expected = Fraction(str(duration)) * fps
-    if expected.denominator != 1 or len(frames) != expected.numerator:
+    expected = frame_count(duration, fps)
+    if len(frames) != expected:
         raise ValueError('Source video frame count differs from the story duration')
     tick = Fraction(time_base)
     errors = [abs(int(frame['best_effort_timestamp']) * tick - Fraction(i, fps))
@@ -158,7 +159,12 @@ def main():
     if clinical and free < RESERVE + CLINICAL_HEADROOM:
         raise SystemExit('Clinical render blocked: the 5 GiB reserve plus 256 MiB working space is required.')
     slug, source, scene = film.slug, film.scene, film.scene_class
-    if args.goal != 'preflight':
+    if film.storyboard:
+        from core.speech_timeline import prepare
+        output = ROOT / 'output' / slug
+        output.mkdir(parents=True, exist_ok=True)
+        cues, timing = prepare(film, ROOT, output)
+    elif args.goal != 'preflight':
         from core.cues import write_sidecars
         data = importlib.import_module(film.story_module).story()
         cues = data['cues']
@@ -250,7 +256,7 @@ def main():
             raise RuntimeError("Expected exactly one complete preflight export.")
         if clinical:
             video_options = ['-c:v', 'copy']
-            if args.goal in ('05', '06'):
+            if film.storyboard or args.goal in ('05', '06'):
                 # Manim's concatenated partials can carry millisecond-container
                 # rounding. Preserve every decoded frame on the exact CFR grid.
                 source_cadence = inspect_source_cadence(rendered[0], fps, cues[-1].end)

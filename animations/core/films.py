@@ -1,5 +1,5 @@
 """Explicit routes and approved scientific input identities. No scene imports."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 LEGACY_FIXTURE_HASH = 'd4204afd2e4ee8e8bcac9cd6d5842a4dbe172932a250930516d5f62b1922407b'
@@ -16,6 +16,7 @@ class Film:
     fixture_path: str = 'data/manim_fixtures.json'
     fixture_hash: str = LEGACY_FIXTURE_HASH
     dependencies: tuple[str, ...] = ()
+    storyboard: str | None = None
 
     @property
     def narrated(self):
@@ -46,6 +47,21 @@ for goal, stem, cls, fixture, sha, extra in [
         ('core/teaching_scene.py', 'core/subtitles.py') + extra)
 
 
+HISTORICAL_CLINICAL = {film.slug: film for film in FILMS.values() if film.narrated}
+for previous in HISTORICAL_CLINICAL.values():
+    version = 3 if previous.goal in ('01', '02', '03', '04') else 2
+    extras = tuple(name for name in previous.dependencies if name != 'core/teaching_scene.py')
+    revision = replace(previous, slug=previous.slug.rsplit('_v', 1)[0] + f'_v{version}',
+                       scene=f'revised_{previous.goal}.py', scene_class='RevisedClinicalFilm',
+                       story_module=f'core.story{previous.goal}', storyboard=f'stories/{previous.goal}.json',
+                       dependencies=extras + ('core/spoken_scene.py', 'core/speech_timeline.py',
+                                               'core/frame_time.py', 'core/boundary_review.py'))
+    if previous.goal == '05':
+        revision = replace(revision, fixture_path='data/test_results_fixtures_v2.json',
+                           fixture_hash='f448ba4bfd522cefb4a1221b3d1c94304e7c43da85d22b06b496de03b832af87')
+    FILMS[previous.goal, previous.cut] = revision
+
+
 def resolve_film(goal, cut=None):
     selected = cut if cut is not None else ('clinical' if goal in ('05', '06') else 'original')
     try:
@@ -55,6 +71,8 @@ def resolve_film(goal, cut=None):
 
 
 def film_for_slug(slug):
+    if slug in HISTORICAL_CLINICAL:
+        return HISTORICAL_CLINICAL[slug]
     for film in FILMS.values():
         if film.slug == slug:
             return film

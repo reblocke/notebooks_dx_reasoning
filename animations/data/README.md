@@ -37,3 +37,14 @@ There are no missing observations or sentinel missing values. An absent optional
 count table means no integer cohort was specified, not zero people. All numbers
 are constructed teaching inputs from the corresponding new-video specification;
 none are patient data, empirical test estimates, or treatment recommendations.
+
+## Revised negative-result comparison
+
+`test_results_fixtures_v2.json` uses the goal 05 field definitions above with
+`version` equal to 2. Profile D is an authored alternative to A. Both assume a
+population of 1,000, prevalence of 10%, and sensitivity of 99%. Specificity is
+90% for D and 2% for A. D has 99 true positives, 1 false negative, 90 false
+positives and 810 true negatives. Its negative LR is 1/90 and the affected
+fraction among negative results is 1/811. All required values are present.
+The registered SHA-256 for this version is
+`f448ba4bfd522cefb4a1221b3d1c94304e7c43da85d22b06b496de03b832af87`.
