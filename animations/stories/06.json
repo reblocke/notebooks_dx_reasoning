@@ -1,0 +1,179 @@
+[
+  {
+    "id": "predict",
+    "title": "Three positive results. Who changes course?",
+    "caption": "Same hypothetical pneumonia test, three different starting probabilities.",
+    "phrases": [
+      "Three patients start at ten, fifty, and ninety percent probability of pneumonia.",
+      "All three test positive on the same test.",
+      "Should a positive result change the plan for all three?"
+    ]
+  },
+  {
+    "id": "leaf",
+    "title": "Read what the result says about belief",
+    "caption": "In this model LR+ = 3 and LR− = ½.",
+    "phrases": [
+      "Start at ten percent on the horizontal axis. Read the updated chance vertically.",
+      "A positive triples the odds. The probability becomes twenty-five percent.",
+      "From ten percent, a negative halves the odds. That leaves about five percent.",
+      "These curves are alternative outcomes of one test."
+    ],
+    "events": [
+      [
+        "positive_leaf",
+        2,
+        12
+      ],
+      [
+        "negative_leaf",
+        3,
+        12
+      ]
+    ]
+  },
+  {
+    "id": "logit",
+    "title": "Measure both axes in natural log odds",
+    "caption": "The lines have slope one. Their offsets are ln(3) and ln(½).",
+    "phrases": [
+      "Now express both axes as natural log odds. The evidence is the same.",
+      "The positive curve becomes a straight line above the diagonal.",
+      "Every positive result moves log odds up by the natural log of three.",
+      "The negative line is lower by the natural log of two."
+    ],
+    "events": [
+      [
+        "positive_line",
+        2,
+        10
+      ],
+      [
+        "negative_line",
+        4,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "second",
+    "title": "When can we add another piece of evidence?",
+    "caption": "The second likelihood ratio conditions on the first positive finding.",
+    "phrases": [
+      "In a separate sequence, the first positive takes ten percent to twenty-five.",
+      "Among patients with a first positive, look for a second, distinct finding.",
+      "It occurs in eighty percent with disease and forty percent without.",
+      "Both rates are conditional on the earlier result. Their ratio is two.",
+      "Add the log of two. Now the probability is forty percent.",
+      "Reusing standalone ratios can double count evidence when findings are related."
+    ],
+    "events": [
+      [
+        "first_evidence",
+        1,
+        10
+      ],
+      [
+        "conditional_evidence",
+        5,
+        12
+      ]
+    ]
+  },
+  {
+    "id": "payoffs",
+    "title": "What makes an action worthwhile?",
+    "caption": "Expected difference = p × benefit − (1 − p) × cost.",
+    "phrases": [
+      "Return to the decision after a single test.",
+      "Suppose acting instead of deferring is worth four units when disease is present.",
+      "When disease is absent, acting instead costs one unit.",
+      "The probability of each state weights its consequence.",
+      "At twenty percent, the two actions have equal expected utility."
+    ],
+    "events": [
+      [
+        "payoff_line",
+        4,
+        12
+      ],
+      [
+        "tie",
+        5,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "crossing",
+    "title": "Does a positive result change the preferred action?",
+    "caption": "Below 20% defer. Above 20% act. At 20% either action ties.",
+    "phrases": [
+      "Start again at ten percent, below the twenty-percent action threshold.",
+      "A positive result moves that patient to twenty-five percent, across the threshold.",
+      "A negative result leaves the patient below it.",
+      "The patients starting at fifty and ninety percent already favored acting.",
+      "All three gained evidence. Only the first changed the preferred action."
+    ],
+    "events": [
+      [
+        "cross",
+        2,
+        18
+      ],
+      [
+        "negative_action",
+        3,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "estimates",
+    "title": "Equal evidence changes utility estimates by different amounts",
+    "caption": "These numbers measure revisions in expected utility under the model.",
+    "phrases": [
+      "Compare the estimated advantage of acting before and after the positive result.",
+      "It rises by about three quarters of a unit for the first patient,",
+      "one and a quarter for the second, and roughly a third for the third.",
+      "Revising an estimate does not itself improve a patient’s health.",
+      "To value ordering a test, consider all results, decisions, and testing costs."
+    ],
+    "events": [
+      [
+        "revisions",
+        2,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "cost",
+    "title": "Hold probability at 25%. Change the cost.",
+    "caption": "The benefit stays 4. Raising the cost from 1 to 4 moves the threshold to 50%.",
+    "phrases": [
+      "Keep the probability fixed at twenty-five percent.",
+      "Suppose the cost of acting without disease increases from one unit to four.",
+      "The threshold rises to fifty percent. Now deferring is preferred.",
+      "The finding and belief stayed the same. The consequences changed."
+    ],
+    "events": [
+      [
+        "raise_cost",
+        2,
+        24
+      ]
+    ]
+  },
+  {
+    "id": "apply",
+    "title": "Would changing the ruler change the decision?",
+    "caption": "Update belief using the evidence. Choose an action using its consequences.",
+    "phrases": [
+      "Return to the original costs. The threshold is twenty percent.",
+      "That is odds of one to four, or log odds of minus the natural log of four.",
+      "Twenty-five percent is above the threshold on any of those scales.",
+      "Changing the ruler preserves the decision. Changing the costs can reverse it."
+    ]
+  }
+]

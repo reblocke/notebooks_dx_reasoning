@@ -5,15 +5,19 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from core.frame_time import frame_count
 
 
 def check_video_timeline(frames, time_base, fps, duration):
     """Require each decoded presentation timestamp to occupy its CFR slot."""
-    expected = Fraction(str(duration)) * fps
-    if expected.denominator != 1 or expected <= 0 or len(frames) != expected.numerator:
+    expected = frame_count(duration, fps)
+    if len(frames) != expected:
         raise ValueError(f'Video frame count does not cover the requested timeline: {len(frames)} versus {expected}')
     tick = Fraction(time_base)
     timestamps = [int(frame['best_effort_timestamp']) for frame in frames]
@@ -104,6 +108,9 @@ def main():
         print(json.dumps(strict,indent=2))
         return
     frames=root/f'{args.slug}_{args.quality}_keyframes';frames.mkdir(exist_ok=True)
+    if timing.get('speech_timeline_version'):
+        from core.boundary_review import inspect_cuts
+        inspect_cuts(movie, timing, fps, frames, root / f'{args.slug}_{args.quality}_cuts.json')
     images=[]
     for cue in timing['cues']:
         sample=cue.get('review_time',(cue['start']+cue['end'])/2)

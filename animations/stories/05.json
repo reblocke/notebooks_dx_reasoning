@@ -1,0 +1,172 @@
+[
+  {
+    "id": "predict",
+    "title": "Negative on a 99% sensitive test",
+    "caption": "SNOUT predicts rule-out. How much disease remains among negative results?",
+    "phrases": [
+      "A patient starts with a ten percent chance of disease and tests negative.",
+      "You may remember the rule: a sensitive test, when negative, rules disease out.",
+      "Sensitivity is ninety-nine percent. What is the chance of disease now?"
+    ]
+  },
+  {
+    "id": "denominator",
+    "title": "Which group does the 99% describe?",
+    "caption": "Sensitivity groups by disease. The patient’s result groups by test outcome.",
+    "phrases": [
+      "In a study you can sort people using their known disease status.",
+      "Sensitivity asks how many of the people with disease test positive.",
+      "At the bedside you know the result. Disease status is the unknown.",
+      "A negative patient could come from either disease group. Count both."
+    ]
+  },
+  {
+    "id": "negatives",
+    "title": "Find the people who tested negative",
+    "caption": "One affected and eighteen unaffected people have the observed result.",
+    "phrases": [
+      "Start with a thousand people. One hundred have disease and nine hundred do not.",
+      "At ninety-nine percent sensitivity, only one affected person tests negative.",
+      "Suppose specificity is two percent. Eighteen unaffected people test negative.",
+      "Bring those people together. One of nineteen negatives has disease.",
+      "That leaves about five point three percent, starting from ten percent."
+    ],
+    "events": [
+      [
+        "false_negative",
+        2,
+        8
+      ],
+      [
+        "true_negatives",
+        3,
+        8
+      ],
+      [
+        "negative_group",
+        4,
+        13
+      ]
+    ]
+  },
+  {
+    "id": "lrminus",
+    "title": "Compare the rate of a negative in each group",
+    "caption": "LR− = (1 − sensitivity) / specificity. Here LR− = 0.5.",
+    "phrases": [
+      "Why did a test that catches so many affected people only halve the odds?",
+      "A negative is rare in both groups. Compare one percent with two percent.",
+      "Divide the first rate by the second. The negative likelihood ratio is one half.",
+      "Pretest odds of one to nine become one to eighteen.",
+      "Those odds give the same answer as the head count: one in nineteen."
+    ],
+    "events": [
+      [
+        "negative_rates",
+        2,
+        9
+      ],
+      [
+        "negative_odds",
+        4,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "controlled",
+    "title": "Keep sensitivity at 99%. Change specificity.",
+    "caption": "Same 10% prior and same one false negative. The other denominator changes.",
+    "phrases": [
+      "Reset to the same thousand people and keep sensitivity at ninety-nine percent.",
+      "Now suppose specificity is ninety percent. The one false negative stays.",
+      "But eight hundred ten unaffected people now test negative.",
+      "One in eight hundred eleven has disease. About zero point one two percent.",
+      "One percent divided by ninety percent gives a likelihood ratio of one ninetieth.",
+      "Same sensitivity. Very different evidence from a negative result."
+    ],
+    "events": [
+      [
+        "more_negatives",
+        3,
+        10
+      ],
+      [
+        "controlled_result",
+        4,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "positives",
+    "title": "Does a 99% specific test rule disease in?",
+    "caption": "SPIN has the same limitation. Count positives in both groups.",
+    "phrases": [
+      "Reset again. A different test is ninety-nine percent specific.",
+      "Among nine hundred unaffected people, nine test positive.",
+      "Suppose sensitivity is just two percent. Only two affected people test positive.",
+      "Among eleven positive results, two have disease, about eighteen percent."
+    ],
+    "events": [
+      [
+        "false_positives",
+        2,
+        8
+      ],
+      [
+        "true_positives",
+        3,
+        8
+      ],
+      [
+        "positive_group",
+        4,
+        12
+      ]
+    ]
+  },
+  {
+    "id": "lrplus",
+    "title": "Derive the positive likelihood ratio",
+    "caption": "LR+ = sensitivity / (1 − specificity). Here LR+ = 2.",
+    "phrases": [
+      "Compare the positive-result rates: two percent with disease, one percent without.",
+      "Their ratio is two. A positive result doubles the starting odds.",
+      "One to nine becomes two to nine. That is two affected among eleven positives.",
+      "The likelihood ratio is two. The posterior odds are two to nine."
+    ],
+    "events": [
+      [
+        "positive_odds",
+        2,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "apply",
+    "title": "Would an LR of 10 settle the decision?",
+    "caption": "Use the observed result’s LR, the starting odds, and the decision threshold.",
+    "phrases": [
+      "Try a stronger result. Its positive likelihood ratio is ten.",
+      "From a one-percent starting probability, it takes you to about nine percent.",
+      "From fifty percent, it takes you to about ninety-one percent.",
+      "Both test characteristics determine the evidence from a result.",
+      "Combine that evidence with the starting odds.",
+      "Then compare the resulting probability with the threshold for the decision."
+    ],
+    "events": [
+      [
+        "low_prior",
+        2,
+        12
+      ],
+      [
+        "high_prior",
+        3,
+        12
+      ]
+    ]
+  }
+]

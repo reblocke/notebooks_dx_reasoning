@@ -1,5 +1,8 @@
 # Diagnostic-reasoning animation production
 
+The current narrated editions use measured speech to time each slide change. See the [six-film teaching and production guide](../docs/manim/six_film_revision.md) for the audit, versions and commands. The production notes below refer to earlier editions.
+
+
 ## New full-length clinical films: 05 and 06
 
 The new specifications and implementation addendum are in
