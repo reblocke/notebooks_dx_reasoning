@@ -174,3 +174,34 @@ def test_clip_uses_exact_master_pcm_positions_and_subtitles(tmp_path, monkeypatc
             clip['duration_frames'] * SAMPLES_PER_FRAME
         )
     assert all(0 <= e['start_frame'] < e['end_frame'] <= clip['duration_frames'] for e in clip['events'])
+
+
+def test_repeated_render_preserves_a_finalized_delivery(tmp_path, monkeypatch):
+    import sys
+    import render
+
+    film = resolve_film('07')
+    folder = tmp_path / 'output' / film.slug
+    folder.mkdir(parents=True)
+    manifest = folder / f'{film.slug}_manifest.json'
+    manifest.write_text('accepted candidate')
+    monkeypatch.setattr(render, 'ROOT', tmp_path)
+    monkeypatch.setattr(sys, 'argv', ['render.py', '--goal', '07', '--quality', 'final'])
+    monkeypatch.setattr(render, 'render', lambda *args: pytest.fail('overwrote an accepted film'))
+    with pytest.raises(ValueError, match='finalized'):
+        render.main()
+    assert manifest.read_text() == 'accepted candidate'
+
+
+def test_lock_excludes_two_writers_for_the_same_selection(tmp_path):
+    import fcntl
+    from core.story07_clinical import output_lock
+
+    with output_lock(tmp_path, 'selected'):
+        with (tmp_path / '.locks/selected.lock').open('a') as other:
+            with pytest.raises(BlockingIOError):
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with output_lock(tmp_path, 'independent'):
+            pass
+    with (tmp_path / '.locks/selected.lock').open('a') as other:
+        fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
