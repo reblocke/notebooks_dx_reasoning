@@ -1,4 +1,6 @@
 """Build standalone selections by slicing one measured, full-film speech clock."""
+
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -9,6 +11,18 @@ from .cues import Cue
 from .narration import digest, write_narrated_sidecars
 from .speech_timeline import GRID, SAMPLE_RATE, SAMPLES_PER_FRAME, prepare
 from .story07 import validate_fixtures
+
+
+@contextmanager
+def output_lock(output_root, name):
+    """Serialize writers of a shared narration or a particular deliverable."""
+    import fcntl
+
+    locks = output_root / '.locks'
+    locks.mkdir(parents=True, exist_ok=True)
+    with (locks / (name + '.lock')).open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def scene_range(selector):
@@ -43,25 +57,36 @@ def storyboard(root):
             frames = 24 if view.endswith('_res') else 12
             events.append([f"{c['id']}_{view}", len(phrases) + 1, frames])
             phrases.extend(beat['speech'])
-        slides.append(dict(id=c['id'], title=c['title'], caption=c['caption'],
-                           phrases=phrases, events=events))
+        slides.append(
+            dict(id=c['id'], title=c['title'], caption=c['caption'], phrases=phrases, events=events)
+        )
     return slides
 
 
 def clip_record(master, ids, origin, end, audio):
     def shift(row):
-        return {**row, 'start': (row['start_sample']-origin)/SAMPLE_RATE,
-                'end': (row['end_sample']-origin)/SAMPLE_RATE,
-                'start_sample': row['start_sample']-origin,
-                'end_sample': row['end_sample']-origin}
+        return {
+            **row,
+            'start': (row['start_sample'] - origin) / SAMPLE_RATE,
+            'end': (row['end_sample'] - origin) / SAMPLE_RATE,
+            'start_sample': row['start_sample'] - origin,
+            'end_sample': row['end_sample'] - origin,
+        }
+
     rows = [shift(r) for r in master['subtitle_intervals'] if r['beat_id'] in ids]
     speech = []
     for ident in ids:
         parts = [p for p in rows if p['beat_id'] == ident]
         speech.append(dict(beat_id=ident, start=parts[0]['start'], end=parts[-1]['end']))
-    return {**master, 'master_audio_sha256': master['audio_sha256'],
-            'master_start_sample': origin, 'total_samples': end-origin,
-            'audio_sha256': digest(audio), 'speech_intervals': speech, 'subtitle_intervals': rows}
+    return {
+        **master,
+        'master_audio_sha256': master['audio_sha256'],
+        'master_start_sample': origin,
+        'total_samples': end - origin,
+        'audio_sha256': digest(audio),
+        'speech_intervals': speech,
+        'subtitle_intervals': rows,
+    }
 
 
 def prepare_selection(root, output_root, film, selector):
@@ -72,9 +97,10 @@ def prepare_selection(root, output_root, film, selector):
     master_dir = output_root / (film.slug + '_speech')
     master_dir.mkdir(parents=True, exist_ok=True)
     slides = storyboard(root)
-    _, timing = prepare(film, root, master_dir, slides=slides)
-    master = json.loads((master_dir / f'{film.slug}_narration_audio.json').read_text())
-    selected = timing['cues'][first-1:last]
+    with output_lock(output_root, film.slug + '_speech'):
+        _, timing = prepare(film, root, master_dir, slides=slides)
+        master = json.loads((master_dir / f'{film.slug}_narration_audio.json').read_text())
+    selected = timing['cues'][first - 1 : last]
     ids = [c['beat_id'] for c in selected]
     start_frame, end_frame = selected[0]['start_frame'], selected[-1]['end_frame']
     origin, end = start_frame * SAMPLES_PER_FRAME, end_frame * SAMPLES_PER_FRAME
@@ -88,35 +114,59 @@ def prepare_selection(root, output_root, film, selector):
             src.setpos(origin)
             with wave.open(str(candidate), 'wb') as dst:
                 dst.setparams(src.getparams())
-                dst.writeframes(src.readframes(end-origin))
+                dst.writeframes(src.readframes(end - origin))
         record = clip_record(master, ids, origin, end, candidate)
         if audio.exists() and digest(audio) != record['audio_sha256']:
-            raise ValueError('Existing clip has different speech. Preserve the previous candidate first.')
+            raise ValueError(
+                'Existing clip has different speech. Preserve the previous candidate first.'
+            )
         candidate.replace(audio)
     (output / f'{slug}_narration_audio.json').write_text(json.dumps(record, indent=2) + '\n')
 
     cues, descriptions = [], []
     for c, speech in zip(selected, record['speech_intervals']):
         a, b = c['start_frame'] - start_frame, c['end_frame'] - start_frame
-        cue = Cue(c['beat_id'], a/GRID, b/GRID, c['caption'], c['narration'])
+        cue = Cue(c['beat_id'], a / GRID, b / GRID, c['caption'], c['narration'])
         cues.append(cue)
-        descriptions.append(dict(**vars(cue), title=c['title'], start_frame=a, end_frame=b,
-                                 narration_start=speech['start'], narration_end=speech['end'],
-                                 review_time=(b-2)/GRID))
+        descriptions.append(
+            dict(
+                **vars(cue),
+                title=c['title'],
+                start_frame=a,
+                end_frame=b,
+                narration_start=speech['start'],
+                narration_end=speech['end'],
+                review_time=(b - 2) / GRID,
+            )
+        )
     events = []
     for e in timing['events']:
         if e['beat_id'] in ids:
-            a, b = e['start_frame']-start_frame, e['end_frame']-start_frame
-            events.append(dict(**{k: e[k] for k in ('id', 'beat_id')}, start_frame=a, end_frame=b,
-                               start=a/GRID, settled=b/GRID))
+            a, b = e['start_frame'] - start_frame, e['end_frame'] - start_frame
+            events.append(
+                dict(
+                    **{k: e[k] for k in ('id', 'beat_id')},
+                    start_frame=a,
+                    end_frame=b,
+                    start=a / GRID,
+                    settled=b / GRID,
+                )
+            )
     write_narrated_sidecars(cues, record, output, slug)
     script = output / f'{slug}_narration.md'
     with script.open('a') as f:
         f.write('\n' + (root / 'stories/07_notes.md').read_text())
-    clip = dict(duration_frames=end_frame-start_frame, duration_seconds=(end_frame-start_frame)/GRID,
-                master_start_frame=start_frame, final_hold_seconds=int(last == 22), audio_expected=True,
-                embedded_captions=True, cues=descriptions, events=events,
-                subtitle_intervals=record['subtitle_intervals'],
-                entry_view=(slides[first-2]['events'][-1][0].split('_', 1)[1] if first > 1 else None))
+    clip = dict(
+        duration_frames=end_frame - start_frame,
+        duration_seconds=(end_frame - start_frame) / GRID,
+        master_start_frame=start_frame,
+        final_hold_seconds=int(last == 22),
+        audio_expected=True,
+        embedded_captions=True,
+        cues=descriptions,
+        events=events,
+        subtitle_intervals=record['subtitle_intervals'],
+        entry_view=(slides[first - 2]['events'][-1][0].split('_', 1)[1] if first > 1 else None),
+    )
     (output / f'{slug}_timing.json').write_text(json.dumps(clip, indent=2) + '\n')
     return cues, clip

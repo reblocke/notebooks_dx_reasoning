@@ -1,4 +1,5 @@
 """Finite-population calculations for the covariate adjustment film (no Manim)."""
+
 from dataclasses import dataclass
 from functools import cache
 from itertools import combinations
@@ -38,23 +39,25 @@ def cohort(example):
     if example not in ('height', 'bp'):
         raise ValueError(f'Unknown cohort {example}')
     with (DATA / f'{example}_participants.csv').open(newline='') as source:
-        return tuple(Person(int(r['id']), float(r['x']), float(r.get('z', 0)),
-                            float(r['y0']), float(r['y1'])) for r in csv.DictReader(source))
+        return tuple(
+            Person(int(r['id']), float(r['x']), float(r.get('z', 0)), float(r['y0']), float(r['y1']))
+            for r in csv.DictReader(source)
+        )
 
 
 def forecast(example, x, z, method):
     """The score has access only to baseline information."""
     if method == 'raw':
-        return 0.
+        return 0.0
     if method not in METHODS:
         raise ValueError(f'Unknown forecast {method}')
     if example == 'height':
-        return 0. if method == 'reverse' else x
+        return 0.0 if method == 'reverse' else x
     if example != 'bp':
         raise ValueError(f'Unknown cohort {example}')
-    single = 145 + .6 * (x - 145)
+    single = 145 + 0.6 * (x - 145)
     if method == 'reverse':
-        return 145 - .6 * (x - 145)
+        return 145 - 0.6 * (x - 145)
     return single + math.sqrt(112) * z if method == 'rich' else single
 
 
@@ -116,8 +119,7 @@ def distribution(example, method):
 
 
 def untreated_sd(example, method):
-    return float(np.std([p.y0 - forecast(example, p.x, p.z, method)
-                         for p in cohort(example)], ddof=1))
+    return float(np.std([p.y0 - forecast(example, p.x, p.z, method) for p in cohort(example)], ddof=1))
 
 
 def truth(example):
@@ -131,8 +133,8 @@ def interval(method, per_arm=100):
 
 
 def binary_example():
-    control = np.array([.10, .60])
-    common_or = .5
+    control = np.array([0.10, 0.60])
+    common_or = 0.5
     treated = common_or * control / (1 - control + common_or * control)
     pc, pt = control.mean(), treated.mean()
     marginal_or = (pt / (1 - pt)) / (pc / (1 - pc))
@@ -140,4 +142,8 @@ def binary_example():
 
 
 def signed(value, decimals=2):
-    return f'{value:+.{decimals}f}'.replace('-', '−') if abs(value) >= .5 * 10**-decimals else f'{0:.{decimals}f}'
+    return (
+        f'{value:+.{decimals}f}'.replace('-', '−')
+        if abs(value) >= 0.5 * 10**-decimals
+        else f'{0:.{decimals}f}'
+    )

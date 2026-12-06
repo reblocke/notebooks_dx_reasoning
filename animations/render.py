@@ -153,6 +153,22 @@ def main():
         film = resolve_film(args.goal, args.cut)
     except ValueError as exc:
         parser.error(str(exc))
+    if args.goal == '07':
+        from core.story07_clinical import output_lock, selection_slug
+        try:
+            slug = selection_slug(film, args.scene)
+        except ValueError as exc:
+            parser.error(str(exc))
+        output_root = ROOT / 'output'
+        with output_lock(output_root, slug):
+            if (output_root / slug / f'{slug}_manifest.json').exists():
+                raise ValueError('This film is finalized. Preserve that package before a new render.')
+            render(args, film, slug)
+    else:
+        render(args, film, film.slug)
+
+
+def render(args, film, slug):
     clinical = film.narrated
     if digest(ROOT/film.fixture_path) != film.fixture_hash:
         raise ValueError('Scientific fixture differs from the registered approved identity')
@@ -162,13 +178,9 @@ def main():
         raise SystemExit("Render blocked: at least 5 GiB free is required.")
     if clinical and free < RESERVE + CLINICAL_HEADROOM:
         raise SystemExit('Clinical render blocked: the 5 GiB reserve plus 256 MiB working space is required.')
-    slug, source, scene = film.slug, film.scene, film.scene_class
+    source, scene = film.scene, film.scene_class
     if args.goal == '07':
-        from core.story07_clinical import prepare_selection, selection_slug
-        try:
-            slug = selection_slug(film, args.scene)
-        except ValueError as exc:
-            parser.error(str(exc))
+        from core.story07_clinical import prepare_selection
         cues, timing = prepare_selection(ROOT, ROOT / 'output', film, args.scene)
     elif args.goal != 'preflight':
         from core.cues import write_sidecars
@@ -270,16 +282,21 @@ def main():
                 video_options = ['-vf', f'setpts=N/({fps}*TB)', '-r', str(fps),
                                  '-fps_mode', 'cfr', '-c:v', 'libx264', '-crf', '18',
                                  '-pix_fmt', 'yuv420p']
-            mux_command = ['ffmpeg', '-v', 'error', '-xerror', '-i', str(rendered[0]),
-                           '-i', str(snapshot / f'{slug}_narration.wav'), '-map', '0:v:0',
-                           '-map', '1:a:0', *video_options, '-c:a', 'aac', '-ar', '48000',
-                           '-ac', '1', '-b:a', '128k', '-t', str(cues[-1].end), '-movflags', '+faststart',
-                           '-y', str(output / f'{name}.mp4')]
+            mux_inputs = ['-i', str(rendered[0]), '-i', str(snapshot / f'{slug}_narration.wav')]
+            mux_maps = ['-map', '0:v:0', '-map', '1:a:0']
+            subtitle_options = []
+            destination = output / f'{name}.mp4'
             if args.goal == '07':
-                insert = mux_command.index('-map')
-                mux_command[insert:insert] = ['-i', str(snapshot / f'{slug}.srt')]
-                mux_command[-2:-2] = ['-map', '2:s:0', '-c:s', 'mov_text',
-                                       '-metadata:s:s:0', 'language=eng', '-disposition:s:0', '0']
+                mux_inputs += ['-i', str(snapshot / f'{slug}.srt')]
+                mux_maps += ['-map', '2:s:0']
+                subtitle_options = ['-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng',
+                                    '-disposition:s:0', '0']
+                # Publish atomically after checking the output and its visual state receipt.
+                destination = output / 'media' / f'{name}_mux.mp4'
+            mux_command = ['ffmpeg', '-v', 'error', '-xerror', *mux_inputs, *mux_maps,
+                           *video_options, '-c:a', 'aac', '-ar', '48000', '-ac', '1', '-b:a', '128k',
+                           *subtitle_options, '-t', str(cues[-1].end), '-movflags', '+faststart',
+                           '-y', str(destination)]
             mux = subprocess.Popen(mux_command, cwd=ROOT, start_new_session=True)
             try:
                 while mux.poll() is None:
@@ -302,6 +319,7 @@ def main():
             states = output / f'{name}_states.json'
             shutil.copy2(output / 'media' / states.name, states)
             state_hash = digest(states)
+            destination.replace(output / f'{name}.mp4')
         status = "complete"
     finally:
         if process.poll() is None:
