@@ -1,0 +1,6 @@
+{
+  "bp_participants.csv": "02dfcb6bc39c8af0d43fe5e57f1183676ce1973105b40a0cccb5603eeb638f4d",
+  "height_participants.csv": "2dd95207b511c0d697f0bc9052a8a49f2e6d24672c3dc656e1192390f0f9155f",
+  "expected_results.json": "a593747c4cbc9cc58d7fa3641dda4685ebac0f0f01223fe9ba91dee837506b9f",
+  "verify_reference.py": "181afc524f8a7dccbd35a20040200d7a7de55fc4708ce02391f07559e8e186f3"
+}

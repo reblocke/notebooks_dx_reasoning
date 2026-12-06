@@ -160,3 +160,26 @@ def test_pending_package_cannot_pass_review_without_explicit_option_and_frame_ev
     record['frame_review'] = 'failed'
     with pytest.raises(ValueError, match='visual review'):
         finalize_film.require_visual_review(record, allow_pending_playback=True)
+
+
+def test_selectable_english_captions_must_match_spoken_sidecar(tmp_path):
+    base, movie = tmp_path / 'audio.mp4', tmp_path / 'captioned.mp4'
+    srt, receipt = tmp_path / 'speech.srt', tmp_path / 'review.json'
+    original = '1\n00:00:00,100 --> 00:00:01,600\nA fixed baseline forecast.\n'
+    srt.write_text(original)
+    make_video(base, audio=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-i', str(base), '-i', str(srt),
+                    '-map', '0:v', '-map', '0:a', '-map', '1:s', '-c', 'copy',
+                    '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng', '-disposition:s:0',
+                    '0', str(movie)], check=True)
+    args = dict(width=96, height=54, fps=15, duration=2, audio_expected=True, captions=srt)
+    assert verify_export(movie, receipt, **args)['embedded_captions']['entries'] == 1
+    for altered in [original.replace('fixed', 'revised'), original.replace('01,600', '01,601')]:
+        srt.write_text(altered)
+        with pytest.raises(ValueError, match='text or timing'):
+            verify_export(movie, receipt, **args)
+        assert json.loads(receipt.read_text())['full_decode'] == 'failed'
+    with pytest.raises(ValueError, match='stream count'):
+        verify_export(base, receipt, **args)
+    with pytest.raises(ValueError, match='stream count'):
+        check(movie, receipt, audio=True)

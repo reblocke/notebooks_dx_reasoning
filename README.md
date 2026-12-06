@@ -9,6 +9,10 @@
 - Read-only Voila app: [coherent multiclass app](https://mybinder.org/v2/gh/reblocke/notebooks_dx_reasoning/HEAD?urlpath=voila/render/coherent_multi_class.ipynb)
 - Log-odds evidence applet: [Voila applet](https://mybinder.org/v2/gh/reblocke/notebooks_dx_reasoning/HEAD?urlpath=voila/render/log_odds_evidence_applet.ipynb)
 
+## Narrated teaching films
+
+The animation project includes a 22-scene film on baseline covariate adjustment in randomized trials, with embedded English captions, an editable transcript and independently renderable scenes. [Run and review the film](animations/README.md#covariate-adjustment-in-randomized-trials)
+
 ## Description
 
 These notebooks are teaching and exploration materials for medical diagnostic reasoning. They use simulated examples and mathematical demonstrations to show how likelihood ratios move diagnostic probabilities, why one-vs-rest updates can become incoherent in multiclass settings, and how log-odds can serve as an evidence scale.
@@ -39,7 +43,7 @@ There are no patient-level data, clinical records, or protected health informati
 
 ## Data and Codebook
 
-The notebooks use synthetic examples and hand-entered teaching parameters. There are no tabular research datasets to document. Any new data file added later should include a codebook with variable names, units, allowed values, missing-value conventions, and provenance.
+The notebooks use synthetic examples and hand-entered teaching parameters. The animation project also includes two constructed participant tables for the covariate adjustment film. Their [codebook](animations/data/covariate_adjustment/README.md) records units, domains, missingness conventions and provenance.
 
 ## Run Order
 

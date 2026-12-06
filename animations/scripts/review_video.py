@@ -5,15 +5,20 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
+import re
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from core.frame_time import frame_count
 
 
 def check_video_timeline(frames, time_base, fps, duration):
     """Require each decoded presentation timestamp to occupy its CFR slot."""
-    expected = Fraction(str(duration)) * fps
-    if expected.denominator != 1 or expected <= 0 or len(frames) != expected.numerator:
+    expected = frame_count(duration, fps)
+    if len(frames) != expected:
         raise ValueError(f'Video frame count does not cover the requested timeline: {len(frames)} versus {expected}')
     tick = Fraction(time_base)
     timestamps = [int(frame['best_effort_timestamp']) for frame in frames]
@@ -25,7 +30,18 @@ def check_video_timeline(frames, time_base, fps, duration):
             'time_base': time_base, 'expected_duration': duration}
 
 
-def verify_export(movie, receipt, *, width, height, fps, duration, audio_expected=False):
+def caption_entries(srt):
+    entries = []
+    for section in srt.strip().split('\n\n'):
+        number, interval, *words = section.splitlines()
+        if not number.isdigit() or not words or not re.fullmatch(
+                r'\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}', interval):
+            raise ValueError('Invalid embedded subtitle entry')
+        entries.append((interval, ' '.join(' '.join(words).split())))
+    return entries
+
+
+def verify_export(movie, receipt, *, width, height, fps, duration, audio_expected=False, captions=None):
     """Invalidate stale evidence before checking every expected stream and decoding it."""
     movie, receipt = Path(movie), Path(receipt)
     record = {'verification_version': 3, 'video': str(movie), 'full_decode': 'pending'}
@@ -42,9 +58,22 @@ def verify_export(movie, receipt, *, width, height, fps, duration, audio_expecte
         data = json.loads(subprocess.check_output(probe, text=True, stderr=subprocess.PIPE))
         videos = [s for s in data['streams'] if s['codec_type'] == 'video']
         audios = [s for s in data['streams'] if s['codec_type'] == 'audio']
+        subs = [s for s in data['streams'] if s['codec_type'] == 'subtitle']
         if (len(videos) != 1 or len(audios) != int(audio_expected)
-                or len(data['streams']) != 1 + int(audio_expected)):
+                or len(subs) != int(captions is not None)
+                or len(data['streams']) != 1 + int(audio_expected) + len(subs)):
             raise ValueError('Unexpected stream count or missing required audio stream')
+        if captions is not None:
+            if (subs[0]['codec_name'] != 'mov_text' or subs[0].get('tags', {}).get('language') != 'eng'
+                    or subs[0].get('disposition', {}).get('forced') != 0):
+                raise ValueError('Expected a switchable English text subtitle track')
+            decoded = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-i', str(movie),
+                                               '-map', '0:s:0', '-f', 'srt', '-'], text=True)
+            entries = caption_entries(decoded)
+            if entries != caption_entries(Path(captions).read_text()):
+                raise ValueError('Embedded caption text or timing differs from the authored SRT')
+            record['embedded_captions'] = {'language': 'eng', 'codec': 'mov_text', 'entries': len(entries),
+                                           'sidecar_sha256': hashlib.sha256(Path(captions).read_bytes()).hexdigest()}
         stream = videos[0]
         if (stream['codec_name'] != 'h264' or (stream['width'], stream['height']) != (width, height)
                 or stream['r_frame_rate'] != f'{fps}/1'
@@ -99,7 +128,8 @@ def main():
     width,height,fps=(854,480,15) if args.quality=='preview' else (1920,1080,30)
     strict=verify_export(movie, root/f'{args.slug}_{args.quality}_strict_decode_v3.json',
                          width=width,height=height,fps=fps,duration=timing['duration_seconds'],
-                         audio_expected=timing.get('audio_expected', False))
+                         audio_expected=timing.get('audio_expected', False),
+                         captions=root/f'{args.slug}.srt' if timing.get('embedded_captions') else None)
     if args.decode_only:
         print(json.dumps(strict,indent=2))
         return

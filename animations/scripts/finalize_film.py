@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from core.provenance import MANIFEST, source_files_for_film as render_source_files, verify_render_sources
 from core.films import film_for_slug
+from core.frame_time import frame_count
 
 FIXTURE_HASH = 'd4204afd2e4ee8e8bcac9cd6d5842a4dbe172932a250930516d5f62b1922407b'
 
@@ -106,8 +107,13 @@ def main():
                 or (strict.get('width'), strict.get('height'), strict.get('fps')) != (expected_width, expected_height, expected_fps)
                 or timeline.get('status') != 'passed'
                 or timeline.get('expected_duration') != timing['duration_seconds']
-                or timeline.get('frame_count') != timing['duration_seconds'] * expected_fps):
+                or timeline.get('frame_count') != frame_count(timing['duration_seconds'], expected_fps)):
             raise ValueError(f'{q} lacks a current strict decode receipt')
+        if timing.get('embedded_captions'):
+            captions = strict.get('embedded_captions', {})
+            if (captions.get('entries') != len(timing['subtitle_intervals'])
+                    or captions.get('sidecar_sha256') != digest(root/f'{args.slug}.srt')):
+                raise ValueError(f'{q} lacks verified embedded English captions')
         if record['full_decode']!='passed' or digest(movie)!=record['sha256']:
             raise ValueError(f'{q} export changed or did not decode')
         require_visual_review(record, allow_pending_playback=args.allow_pending_playback)

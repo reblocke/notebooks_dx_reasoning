@@ -11,6 +11,7 @@ import sys
 import time
 from core.provenance import capture_render_sources, digest
 from core.films import resolve_film
+from core.frame_time import frame_count
 
 ROOT = Path(__file__).resolve().parent
 RESERVE = 5 * 2**30
@@ -20,8 +21,8 @@ CLINICAL_HEADROOM = 256 * 2**20
 def check_source_cadence(frames, time_base, fps, duration):
     """Allow sub-millisecond concat rounding, never missing or displaced frames."""
     from fractions import Fraction
-    expected = Fraction(str(duration)) * fps
-    if expected.denominator != 1 or len(frames) != expected.numerator:
+    expected = frame_count(duration, fps)
+    if len(frames) != expected:
         raise ValueError('Source video frame count differs from the story duration')
     tick = Fraction(time_base)
     errors = [abs(int(frame['best_effort_timestamp']) * tick - Fraction(i, fps))
@@ -141,10 +142,13 @@ def stop_render(process):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--goal", choices=["preflight", "01", "02", "03", "04", "05", "06"], required=True)
+    parser.add_argument("--goal", choices=["preflight", "01", "02", "03", "04", "05", "06", "07"], required=True)
     parser.add_argument("--quality", choices=["preview", "final"], default="preview")
     parser.add_argument("--cut", choices=["original", "clinical"], default=None)
+    parser.add_argument("--scene", help="For goal 07, one chapter or range, e.g. CA-09..CA-14")
     args = parser.parse_args()
+    if args.scene and args.goal != '07':
+        parser.error('--scene is available for goal 07')
     try:
         film = resolve_film(args.goal, args.cut)
     except ValueError as exc:
@@ -152,13 +156,21 @@ def main():
     clinical = film.narrated
     if digest(ROOT/film.fixture_path) != film.fixture_hash:
         raise ValueError('Scientific fixture differs from the registered approved identity')
-    free = shutil.disk_usage(ROOT).free
+    disk = ROOT / 'output' if (ROOT / 'output').exists() else ROOT
+    free = shutil.disk_usage(disk).free
     if free < RESERVE:
         raise SystemExit("Render blocked: at least 5 GiB free is required.")
     if clinical and free < RESERVE + CLINICAL_HEADROOM:
         raise SystemExit('Clinical render blocked: the 5 GiB reserve plus 256 MiB working space is required.')
     slug, source, scene = film.slug, film.scene, film.scene_class
-    if args.goal != 'preflight':
+    if args.goal == '07':
+        from core.story07_clinical import prepare_selection, selection_slug
+        try:
+            slug = selection_slug(film, args.scene)
+        except ValueError as exc:
+            parser.error(str(exc))
+        cues, timing = prepare_selection(ROOT, ROOT / 'output', film, args.scene)
+    elif args.goal != 'preflight':
         from core.cues import write_sidecars
         data = importlib.import_module(film.story_module).story()
         cues = data['cues']
@@ -217,7 +229,7 @@ def main():
                "--config_file", str(ROOT / "manim.cfg"), "--media_dir", str(output / "media"),
                "--resolution", ",".join(map(str, resolution)), "--fps", str(fps),
                "--output_file", name, str(ROOT / "scenes" / source), scene]
-    free_before_launch = shutil.disk_usage(ROOT).free
+    free_before_launch = shutil.disk_usage(disk).free
     required_before_launch = RESERVE + (CLINICAL_HEADROOM if clinical else 0)
     if free_before_launch < required_before_launch:
         raise SystemExit("Render blocked: preparation fell below the required starting space.")
@@ -225,9 +237,10 @@ def main():
     status = "failed"
     mux_command = None
     source_cadence = None
+    state_hash = None
     render_sources = capture_render_sources(ROOT, output, slug, source, clinical, args.quality)
     snapshot = Path(render_sources['snapshot'])
-    samples.append(shutil.disk_usage(ROOT).free)
+    samples.append(shutil.disk_usage(disk).free)
     if samples[-1] < required_before_launch:
         raise SystemExit('Render blocked: input snapshot fell below the required starting space.')
     command[command.index('--config_file') + 1] = str(snapshot / 'manim.cfg')
@@ -235,14 +248,14 @@ def main():
     process = subprocess.Popen(command, cwd=snapshot, start_new_session=True)
     try:
         while process.poll() is None:
-            samples.append(shutil.disk_usage(ROOT).free)
+            samples.append(shutil.disk_usage(disk).free)
             if samples[-1] < RESERVE:
                 stop_render(process)
                 raise RuntimeError("Render stopped: free space fell below 5 GiB.")
             time.sleep(.5)
         if process.returncode:
             raise RuntimeError(f"Manim exited with status {process.returncode}.")
-        samples.append(shutil.disk_usage(ROOT).free)
+        samples.append(shutil.disk_usage(disk).free)
         if samples[-1] < RESERVE:
             raise RuntimeError("Render completed below the required 5 GiB reserve.")
         rendered = list((output / "media/videos").glob(f"**/{name}.mp4"))
@@ -250,7 +263,7 @@ def main():
             raise RuntimeError("Expected exactly one complete preflight export.")
         if clinical:
             video_options = ['-c:v', 'copy']
-            if args.goal in ('05', '06'):
+            if args.goal in ('05', '06', '07'):
                 # Manim's concatenated partials can carry millisecond-container
                 # rounding. Preserve every decoded frame on the exact CFR grid.
                 source_cadence = inspect_source_cadence(rendered[0], fps, cues[-1].end)
@@ -262,10 +275,15 @@ def main():
                            '-map', '1:a:0', *video_options, '-c:a', 'aac', '-ar', '48000',
                            '-ac', '1', '-b:a', '128k', '-t', str(cues[-1].end), '-movflags', '+faststart',
                            '-y', str(output / f'{name}.mp4')]
+            if args.goal == '07':
+                insert = mux_command.index('-map')
+                mux_command[insert:insert] = ['-i', str(snapshot / f'{slug}.srt')]
+                mux_command[-2:-2] = ['-map', '2:s:0', '-c:s', 'mov_text',
+                                       '-metadata:s:s:0', 'language=eng', '-disposition:s:0', '0']
             mux = subprocess.Popen(mux_command, cwd=ROOT, start_new_session=True)
             try:
                 while mux.poll() is None:
-                    samples.append(shutil.disk_usage(ROOT).free)
+                    samples.append(shutil.disk_usage(disk).free)
                     if samples[-1] < RESERVE:
                         stop_render(mux)
                         raise RuntimeError('Audio mux stopped: free space fell below 5 GiB.')
@@ -277,9 +295,13 @@ def main():
                     stop_render(mux)
         else:
             shutil.copy2(rendered[0], output / f"{name}.mp4")
-        samples.append(shutil.disk_usage(ROOT).free)
+        samples.append(shutil.disk_usage(disk).free)
         if samples[-1] < RESERVE:
             raise RuntimeError("Export completed below the required 5 GiB reserve.")
+        if args.goal == '07':
+            states = output / f'{name}_states.json'
+            shutil.copy2(output / 'media' / states.name, states)
+            state_hash = digest(states)
         status = "complete"
     finally:
         if process.poll() is None:
@@ -287,10 +309,11 @@ def main():
         (output / f"{name}_storage.json").write_text(json.dumps({
             "render_sources": render_sources,
             "source_cadence": source_cadence,
+            **({"scene_states_sha256": state_hash} if state_hash else {}),
             "video_sha256": digest(output / f'{name}.mp4') if status == 'complete' else None,
             "command": command, "mux_command": mux_command, "free_bytes_before": free,
             "minimum_sampled_free_bytes": min(samples),
-            "free_bytes_after": shutil.disk_usage(ROOT).free,
+            "free_bytes_after": shutil.disk_usage(disk).free,
             "reserve_bytes": RESERVE, "sampling_seconds": .5,
             "returncode": process.returncode, "status": status,
         }, indent=2) + "\n")

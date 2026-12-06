@@ -20,7 +20,7 @@ def source_files_for_film(root, slug, scene, audio_expected):
     if scene != film.scene or audio_expected != film.narrated:
         raise ValueError('Scene/audio does not match registered film')
     names = ['pyproject.toml', 'uv.lock', 'manim.cfg', 'render.py',
-             'core/__init__.py', film.fixture_path, 'core/math.py',
+             'core/__init__.py', 'core/frame_time.py', film.fixture_path, 'core/math.py',
              'core/components.py', 'core/cues.py', 'core/provenance.py', 'core/films.py',
              'scripts/review_video.py', 'scripts/finalize_film.py']
     if slug != 'preflight':
