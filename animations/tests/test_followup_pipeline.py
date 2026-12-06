@@ -138,3 +138,43 @@ def test_narration_reuse_binds_segmentation_voice_and_audio(tmp_path):
     audio.write_bytes(b'different audio')
     with pytest.raises(ValueError,match='does not match'):
         make_narration(cues,tmp_path,'new',segments=segments)
+
+
+def test_spoken_join_uses_authored_clip_durations_before_strict_verification(tmp_path):
+    from render import spoken_render_source, inspect_source_cadence, SourceTimestampError
+
+    fps = 15
+    frames_per_clip = 8
+    clips = tmp_path / 'partial_movie_files' / 'TestScene'
+    clips.mkdir(parents=True)
+    partial = clips / 'partial.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=64x48:r=15',
+                    '-frames:v', str(frames_per_clip), '-c:v', 'libx264', str(partial)], check=True)
+    # Fractional-millisecond clip headers can accumulate enough error for the
+    # default join to fail. Force one millisecond of rounding per join here.
+    entry = f"file 'file:{partial}'"
+    original = clips / 'partial_movie_file_list.txt'
+    original.write_text((entry + '\n') * 5)
+    rounded = tmp_path / 'rounded.ffconcat'
+    rounded.write_text('ffconcat version 1.0\n' + (entry + '\nduration 0.532333\n') * 5)
+    movie = tmp_path / 'example.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(rounded),
+                    '-c:v', 'copy', str(movie)], check=True)
+    timing = {'grid_fps': fps, 'duration_seconds': 40 / fps,
+              'cues': [{'start_frame': 0, 'end_frame': 40}],
+              'events': [{'start_frame': 8, 'end_frame': 16}, {'start_frame': 24, 'end_frame': 32}]}
+    with pytest.raises(SourceTimestampError):
+        inspect_source_cadence(movie, fps, timing['duration_seconds'])
+    fixed, receipt = spoken_render_source(movie, 'TestScene', timing, fps)
+    assert fixed != movie and receipt['frame_count'] == 40
+    assert receipt['maximum_timestamp_error_seconds'] <= receipt['allowed_timestamp_error_seconds']
+
+    def decoded_frames(path):
+        return subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path),
+                                       '-fps_mode', 'passthrough', '-f', 'rawvideo', '-'])
+
+    assert decoded_frames(fixed) == decoded_frames(movie)
+    assert spoken_render_source(fixed, 'TestScene', timing, fps)[0] == fixed
+    original.write_text(entry + '\n')
+    with pytest.raises(ValueError, match='clip list'):
+        spoken_render_source(movie, 'TestScene', timing, fps)
