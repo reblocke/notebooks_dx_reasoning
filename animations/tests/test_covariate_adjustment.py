@@ -141,6 +141,7 @@ def test_goal_routes_and_frozen_inputs():
         files = source_files_for_film(ROOT, slug, film.scene, True)
         assert all(f.is_file() for f in files)
         assert DATA / 'height_participants.csv' in files and DATA / 'bp_participants.csv' in files
+        assert ROOT / 'scripts/verify_adjustment_states.py' in files
     assert digest(ROOT / film.fixture_path) == film.fixture_hash
 
 
@@ -191,6 +192,43 @@ def test_repeated_render_preserves_a_finalized_delivery(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='finalized'):
         render.main()
     assert manifest.read_text() == 'accepted candidate'
+
+
+@pytest.mark.parametrize('quality', ['preview', 'final'])
+@pytest.mark.parametrize('index', ['chapter_verification.json', 'chapters.md'])
+def test_finalized_master_protects_only_its_indexed_chapter_folders(tmp_path, monkeypatch, quality, index):
+    import sys
+    import render
+
+    film = resolve_film('07')
+    output = tmp_path / 'output'
+    master = output / film.slug
+    master.mkdir(parents=True)
+    (master / f'{film.slug}_manifest.json').write_text('{}')
+    slug = selection_slug(film, 'CA-09')
+    chapter = output / slug
+    chapter.mkdir()
+    movie = chapter / f'{slug}_preview.mp4'
+    movie.write_bytes(b'accepted chapter')
+    link = movie.relative_to(output)
+    if index == 'chapters.md':
+        (master / index).write_text(f'| CA-09 | [Chapter nine](../{link}) | 30 s |')
+    else:
+        (master / index).write_text(json.dumps([{'id': 'CA-09', 'mp4': str(link), 'sha256': digest(movie)}]))
+
+    monkeypatch.setattr(render, 'ROOT', tmp_path)
+    calls = []
+    monkeypatch.setattr(render, 'render', lambda args, film, slug: calls.append(slug))
+    monkeypatch.setattr(sys, 'argv', ['render.py', '--goal', '07', '--quality', quality,
+                                    '--scene', 'CA-09'])
+    with pytest.raises(ValueError, match='finalized'):
+        render.main()
+    assert calls == []
+    assert movie.read_bytes() == b'accepted chapter'
+
+    sys.argv[-1] = 'CA-09..CA-14'
+    render.main()
+    assert calls == [selection_slug(film, 'CA-09..CA-14')]
 
 
 def test_lock_excludes_two_writers_for_the_same_selection(tmp_path):

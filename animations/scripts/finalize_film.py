@@ -74,6 +74,30 @@ def require_narrated_review(record, *, allow_pending_playback=False):
             raise ValueError(f'Narrated export lacks the required playback/listening pass: {gate}')
 
 
+def require_state_audit(movie, quality, storage):
+    """Bind the audit to the verified export, its frozen sources and the retained state file."""
+    from scripts.verify_adjustment_states import STATE_AUDIT_VERSION
+
+    root = movie.parent
+    message = f'{quality} lacks a current passing state audit for this render'
+    try:
+        receipt = json.loads((root / f'{root.name}_{quality}_state_audit.json').read_text())
+        states_hash = digest(root / f'{movie.stem}_states.json')
+    except (OSError, ValueError) as exc:
+        raise ValueError(message) from exc
+    required = {
+        'verification_version': STATE_AUDIT_VERSION,
+        'status': 'passed',
+        'movie_sha256': storage['video_sha256'],
+        'source_manifest': storage['render_sources']['manifest_sha256'],
+        'states_sha256': states_hash,
+    }
+    if (states_hash != storage.get('scene_states_sha256') or not isinstance(receipt, dict)
+            or any(receipt.get(key) != value for key, value in required.items())):
+        raise ValueError(message)
+    return receipt
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--slug',required=True)
@@ -91,6 +115,7 @@ def main():
     previews={q:json.loads((root/f'{args.slug}_{q}_probe.json').read_text()) for q in ('preview','final')}
     storage = {}
     strict_receipts = {}
+    state_audits = {}
     producer_sources = {}
     for q,record in previews.items():
         movie=root/f"{args.slug}_{'preview' if q=='preview' else '1080p30'}.mp4"
@@ -130,6 +155,8 @@ def main():
         producer_sources[q] = verify_render_sources(
             storage[q], movie, root, slug=args.slug, scene=args.scene,
             audio_expected=timing.get('audio_expected', False))
+        if args.slug.startswith('07_'):
+            state_audits[q] = require_state_audit(movie, q, storage[q])
         frozen, source_record = producer_sources[q]
         if (source_record['source_sha256'].get(fixture_path) != fixture_hash
                 or digest(frozen/fixture_path) != fixture_hash):
@@ -192,6 +219,8 @@ def main():
              'source_sha256':final_sources['source_sha256'],
              'input_sha256':final_sources['input_sha256'],
              'source_snapshot':str(snapshot), 'review_note':args.review_note}
+    if state_audits:
+        payload['state_audits'] = state_audits
     (root/f'{args.slug}_manifest.json').write_text(json.dumps(payload,indent=2)+'\n')
     qa=f'''# {args.slug} quality review\n\n{args.review_note}\n\n## Verification\n\n- Fixture: `{fixture_path}`; SHA-256: `{fixture_hash}`. Production calculations tested independently.\n- Preview and final videos each passed full-file decoding, frame-rate, resolution and duration checks.\n- Timing and narration sidecars use the same beat/cue definitions; all narration text appears in both formats.\n- Actual commands, source hashes and video hashes are in the companion manifest and probe records.\n- Stored state and transition samples, plus the final hold, are in the keyframe folders.\n- Labels, colors and values refer to authored synthetic examples and do not establish clinical calibration.\n'''
     if args.allow_pending_playback:

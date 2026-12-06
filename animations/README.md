@@ -15,7 +15,7 @@ python animations/scripts/review_video.py --slug 07_covariate_adjustment_clinica
 python animations/scripts/verify_adjustment_states.py --slug 07_covariate_adjustment_clinical_v1 --quality preview
 ```
 
-After reviewing the full preview with sound and the English track selected, use the same render and review commands with `--quality final`. The complete package lives under `animations/output/07_covariate_adjustment_clinical_v1/`. A selection has its own folder, for example `07_covariate_adjustment_clinical_v1__CA-09_CA-14`. Each selection uses the exact corresponding samples of the full PCM track and reconstructs its starting diagram. The final master adds audio once over the uninterrupted picture.
+After reviewing the full preview with sound and the English track selected, use the same render and review commands with `--quality final`. The complete package lives under `animations/output/07_covariate_adjustment_clinical_v1/`. A selection has its own folder, for example `07_covariate_adjustment_clinical_v1__CA-09_CA-14`. Each selection uses the exact corresponding samples of the full PCM track and reconstructs its starting diagram. The final master adds audio once over the uninterrupted picture. The renderer protects each chapter folder listed in a finalized master’s `chapter_verification.json`. For a revision, point a separate checkout’s `animations/output` at a fresh directory.
 
 The [storyboard](stories/07.json) owns the spoken phrases and visual events. The [transcript notes](stories/07_notes.md) explain the statistical assumptions. The [codebook](data/covariate_adjustment/README.md) documents the two synthetic cohorts. Enable “English” in the player’s subtitle menu to display the complete spoken captions. In a player that uses sidecars, select the supplied SRT or VTT.
 
@@ -25,7 +25,7 @@ PYTHONPATH=animations uv run --project animations --locked --with pytest python 
 PYTHONPATH=animations python -m unittest discover -s animations/visual_checks -p 'test_*.py'
 ```
 
-The strict review decodes every frame, checks its timestamp, and compares every embedded subtitle with the authored SRT. The state audit reads the actual plotted coordinates from the render and checks them against the frozen CSVs. Keep playback and listening review in the preview and final probes before using the existing finalizer. If revising spoken text, retain the previous audio and delivery candidates under a separate version before generating new narration.
+The strict review decodes every frame, checks its timestamp, and compares every embedded subtitle with the authored SRT. The state audit uses the frozen CSVs to check participant IDs, values and plotted coordinates, including the CA-06 scatterplot and both CA-18 predictions for each participant. To audit a moved package, pass `--package /path/to/package` in place of `--slug`. Keep playback and listening review in the preview and final probes. The finalizer requires a current passing state audit for each quality and records both receipts in the release manifest. If revising spoken text, retain the previous audio and delivery candidates under a separate version before generating new narration.
 
 ## New full-length clinical films: 05 and 06
 

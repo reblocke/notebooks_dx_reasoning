@@ -154,15 +154,14 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     if args.goal == '07':
-        from core.story07_clinical import output_lock, selection_slug
+        from core.story07_clinical import output_lock, require_writable_selection, selection_slug
         try:
             slug = selection_slug(film, args.scene)
         except ValueError as exc:
             parser.error(str(exc))
         output_root = ROOT / 'output'
         with output_lock(output_root, slug):
-            if (output_root / slug / f'{slug}_manifest.json').exists():
-                raise ValueError('This film is finalized. Preserve that package before a new render.')
+            require_writable_selection(output_root, film, slug)
             render(args, film, slug)
     else:
         render(args, film, film.slug)
@@ -251,7 +250,7 @@ def render(args, film, slug):
     source_cadence = None
     state_hash = None
     render_sources = capture_render_sources(ROOT, output, slug, source, clinical, args.quality)
-    snapshot = Path(render_sources['snapshot'])
+    snapshot = output / render_sources['snapshot']
     samples.append(shutil.disk_usage(disk).free)
     if samples[-1] < required_before_launch:
         raise SystemExit('Render blocked: input snapshot fell below the required starting space.')

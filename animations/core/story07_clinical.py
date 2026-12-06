@@ -45,6 +45,25 @@ def selection_slug(film, selector):
     return f'{film.slug}__CA-{first:02}{end}'
 
 
+def require_writable_selection(output_root, film, slug):
+    selected = output_root / slug
+    if (selected / f'{slug}_manifest.json').exists():
+        raise ValueError('This film is finalized. Preserve that package before a new render.')
+    master = output_root / film.slug
+    if not (master / f'{film.slug}_manifest.json').is_file():
+        return
+    # Both qualities regenerate shared narration, timing and caption files in this folder.
+    directory = selected.resolve()
+    index = master / 'chapter_verification.json'
+    indexed = index.is_file() and any(
+        (output_root / chapter['mp4']).parent.resolve().is_relative_to(directory)
+        for chapter in json.loads(index.read_text())
+    )
+    page = master / 'chapters.md'
+    if indexed or (page.is_file() and f'](../{slug}/' in page.read_text()):
+        raise ValueError(f'{slug} belongs to the finalized chapter index. Use a separate output directory.')
+
+
 def storyboard(root):
     chapters = json.loads((root / 'stories/07.json').read_text())
     if [c['id'] for c in chapters] != [f'CA-{i:02}' for i in range(1, 23)]:

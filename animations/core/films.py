@@ -55,7 +55,8 @@ FILMS['07', 'clinical'] = Film(
     tuple(CA_DATA + name for name in ('bp_participants.csv', 'height_participants.csv',
                                        'expected_results.json', 'verify_reference.py', 'README.md'))
     + ('stories/07.json', 'stories/07_notes.md', 'core/adjustment_graphics.py',
-       'core/adjustment_exhibits.py', 'core/speech_timeline.py', 'core/frame_time.py'))
+       'core/adjustment_exhibits.py', 'core/speech_timeline.py', 'core/frame_time.py',
+       'scripts/verify_adjustment_states.py'))
 
 
 def resolve_film(goal, cut=None):

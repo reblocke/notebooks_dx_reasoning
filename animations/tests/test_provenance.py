@@ -34,6 +34,36 @@ def test_capture_freezes_sources_and_narration_before_later_edits(tmp_path, monk
                                          scene='test.py', audio_expected=True)
 
 
+@pytest.mark.parametrize('legacy_absolute', [False, True])
+def test_verify_relocated_package_uses_its_own_snapshot(tmp_path, monkeypatch, legacy_absolute):
+    root = tmp_path / 'worktree'
+    scene = root / 'scenes/test.py'
+    scene.parent.mkdir(parents=True)
+    scene.write_text('original scene')
+    output = root / 'output/preflight'
+    output.mkdir(parents=True)
+    monkeypatch.setattr(provenance, 'source_files_for_film', lambda *args: [scene])
+    binding = provenance.capture_render_sources(root, output, 'preflight', 'test.py', False, 'preview')
+    if legacy_absolute:
+        binding['snapshot'] = str(output / binding['snapshot'])
+    else:
+        assert Path(binding['snapshot']).parent == Path('render_sources')
+    movie = output / 'preview.mp4'
+    movie.write_bytes(b'movie')
+    storage = {'render_sources': binding, 'video_sha256': provenance.digest(movie)}
+    retained = output.rename(tmp_path / 'retained')
+
+    def verify():
+        return provenance.verify_render_sources(storage, retained / movie.name, retained,
+                                                slug='preflight', scene='test.py', audio_expected=False)
+
+    snapshot, _ = verify()
+    assert snapshot.parent == retained / 'render_sources'
+    (snapshot / provenance.MANIFEST).write_text('{}')
+    with pytest.raises(ValueError, match='manifest changed'):
+        verify()
+
+
 def test_runner_executes_the_frozen_scene_and_binds_the_result(tmp_path, monkeypatch):
     original = Path(render.__file__).resolve().parent
     root = tmp_path / 'animations'
