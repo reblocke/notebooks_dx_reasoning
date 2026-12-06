@@ -1,8 +1,8 @@
 [
   {
     "id": "predict",
-    "title": "Two encounters end with the same entropy",
-    "caption": "Each hypothetical effusion has one of three possible causes.",
+    "title": "One patient’s entropy returns to its starting value",
+    "caption": "One of three causes accounts for this patient's effusion.",
     "phrases": [
       "Heart failure starts at eighty percent, well ahead of the other two causes.",
       "After four findings, entropy ends exactly where it started.",

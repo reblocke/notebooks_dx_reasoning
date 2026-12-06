@@ -47,4 +47,7 @@ class RevisedClinicalFilm(SpokenScene):
 
     def slide_apply(self):
         self.rulers('log_odds','inverse',['Back to 10%','Back to 50%','Back to 90%'],inverse=True)
-        self.add(words('Mathematical inverse   × ⅓',0,-2.17,size=28,color=MUTED))
+        self.add(words('Mathematical inverse   × ⅓', 0, -1.85, size=26, color=MUTED))
+        self.reveal('conditional_rates',
+                    words('P(negative | pneumonia, first positive)  /  '
+                          'P(negative | no pneumonia, first positive)', 0, -2.55, size=25))

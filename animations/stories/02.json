@@ -88,19 +88,25 @@
   {
     "id": "apply",
     "title": "Would a negative result undo the positive?",
-    "caption": "Undoing ×3 takes ×⅓. A negative result needs its own likelihood ratio.",
+    "caption": "To undo ×3, the negative LR among first-positive patients must be ⅓.",
     "phrases": [
       "To undo this calculation, divide the updated odds by three.",
-      "Would a negative result have that effect?",
-      "Only if its own likelihood ratio were one third.",
-      "For any observed result, multiply the starting odds by its likelihood ratio,",
-      "then convert back to probability."
+      "Would a second, negative result take you back to the start?",
+      "Look only at patients whose first result was positive.",
+      "How often is their second test negative if they have pneumonia?",
+      "Divide that rate by the negative rate among those without pneumonia.",
+      "Only if this ratio is one third does the negative undo the positive."
     ],
     "events": [
       [
         "inverse",
         1,
         14
+      ],
+      [
+        "conditional_rates",
+        3,
+        8
       ]
     ]
   }
