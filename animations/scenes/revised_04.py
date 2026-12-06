@@ -35,10 +35,11 @@ class RevisedClinicalFilm(SpokenScene):
                         ReplacementTransform(title,words('After the fourth finding',0,2.05,size=29,color=MUTED)))
 
     def slide_map(self):
-        self.add(cause_key(),triangle(),legend(),trace_axes(),bars(self.states[0]),
+        current_bars = bars(self.states[0])
+        self.add(cause_key(),triangle(),legend(),trace_axes(),current_bars,
                  Dot(position(self.states[0]),radius=.07))
-        # Draw the realized path from the model-derived endpoint distributions.
-        self.reveal('map_path',path(self.states),trace(self.states))
+        self.play_event('map_path', FadeIn(path(self.states)), FadeIn(trace(self.states)),
+                        ReplacementTransform(current_bars, bars(self.states[-1])))
 
     def slide_windows(self):
         self.add(cause_key(),triangle(),legend(),trace_axes())
