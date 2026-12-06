@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+from core.films import resolve_film
 from scripts import finalize_film
 
 
@@ -18,21 +19,24 @@ def write_json(path, value):
 
 
 @pytest.fixture
-def package(tmp_path, monkeypatch):
+def package(tmp_path, monkeypatch, request):
     """Already-decoded synthetic receipts isolate the final acceptance boundary."""
     root = tmp_path / 'animations'
-    slug = '01_example_clinical_v2'
+    film = resolve_film('07') if getattr(request, 'param', None) == '07' else None
+    slug = film.slug if film else '01_example_clinical_v2'
+    scene_path = 'scenes/' + (film.scene if film else 'example.py')
+    fixture_path = film.fixture_path if film else 'data/manim_fixtures.json'
     output = root / 'output' / slug
     output.mkdir(parents=True)
     source = root / 'core/components.py'
     source.parent.mkdir()
     source.write_text("COLOR = 'original'\n")
-    scene = root / 'scenes/example.py'
+    scene = root / scene_path
     scene.parent.mkdir()
     scene.write_text('from core.components import COLOR\n')
-    fixture = root / 'data/manim_fixtures.json'
-    fixture.parent.mkdir()
-    fixture.write_text('{}')
+    fixture = root / fixture_path
+    fixture.parent.mkdir(parents=True)
+    fixture.write_bytes((finalize_film.ROOT / fixture_path).read_bytes() if film else b'{}')
     write_json(output / f'{slug}_timing.json', {
         'duration_seconds': 2, 'final_hold_seconds': 1, 'audio_expected': True,
         'cues': [{'start': 0, 'end': 2, 'narration': 'Test narration.'}],
@@ -58,24 +62,34 @@ def package(tmp_path, monkeypatch):
         (snapshot / 'core').mkdir(parents=True)
         (snapshot / 'core/components.py').write_bytes(source.read_bytes())
         (snapshot / 'scenes').mkdir()
-        (snapshot / 'scenes/example.py').write_bytes(scene.read_bytes())
-        (snapshot / 'data').mkdir()
-        (snapshot / 'data/manim_fixtures.json').write_bytes(fixture.read_bytes())
+        (snapshot / scene_path).write_bytes(scene.read_bytes())
+        (snapshot / fixture_path).parent.mkdir(parents=True)
+        (snapshot / fixture_path).write_bytes(fixture.read_bytes())
         for name in input_names:
             (snapshot / name).write_bytes((output / name).read_bytes())
         write_json(snapshot / 'render_sources.json', {
-            'version': 1, 'slug': slug, 'scene': 'example.py', 'audio_expected': True,
-            'source_sha256': {'core/components.py': digest(source), 'scenes/example.py': digest(scene),
-                              'data/manim_fixtures.json': digest(fixture)},
+            'version': 1, 'slug': slug, 'scene': scene.name, 'audio_expected': True,
+            'source_sha256': {'core/components.py': digest(source), scene_path: digest(scene),
+                              fixture_path: digest(fixture)},
             'input_sha256': {name: digest(output / name) for name in input_names},
         })
-        write_json(output / f'{slug}_{tag}_storage.json', {
+        storage = {
             'status': 'complete', 'reserve_bytes': 100,
             'minimum_sampled_free_bytes': 200, 'free_bytes_after': 200,
             'video_sha256': digest(movie),
             'render_sources': {'snapshot': str(snapshot),
                                'manifest_sha256': digest(snapshot / 'render_sources.json')},
-        })
+        }
+        if film:
+            states = output / f'{slug}_{tag}_states.json'
+            write_json(states, [{'event': 'test state'}])
+            storage['scene_states_sha256'] = digest(states)
+            write_json(output / f'{slug}_{quality}_state_audit.json', {
+                'verification_version': 2, 'status': 'passed', 'checked_states': 1,
+                'movie_sha256': digest(movie), 'source_manifest': digest(snapshot / 'render_sources.json'),
+                'states_sha256': digest(states),
+            })
+        write_json(output / f'{slug}_{tag}_storage.json', storage)
         write_json(output / f'{slug}_{quality}_strict_decode_v3.json', {
             'verification_version': 3, 'full_decode': 'passed', 'sha256': digest(movie),
             'decode_returncode': 0, 'decode_command': ['ffmpeg', '-xerror'],
@@ -92,7 +106,7 @@ def package(tmp_path, monkeypatch):
     monkeypatch.setattr(finalize_film, 'FIXTURE_HASH', digest(fixture))
     monkeypatch.setattr(finalize_film, 'source_files_for_film', lambda *args: [source])
     monkeypatch.setattr(sys, 'argv', ['finalize_film.py', '--slug', slug,
-                                   '--scene', 'example.py', '--review-note', 'Synthetic review.'])
+                                   '--scene', scene.name, '--review-note', 'Synthetic review.'])
     return output, slug, source
 
 
@@ -194,3 +208,43 @@ def test_finalizer_rejects_self_consistent_but_unapproved_frozen_fixture(package
         finalize_film.main()
     assert not (output/f'{slug}_keyframes').exists()
     assert not (output/'source_snapshot').exists()
+
+
+@pytest.mark.parametrize('package', ['07'], indirect=True)
+@pytest.mark.parametrize('quality', ['preview', 'final'])
+@pytest.mark.parametrize('fault', ['missing', 'old_version', 'status', 'movie_sha256',
+                                   'source_manifest', 'states_sha256', 'changed_states', 'storage_hash'])
+def test_covariate_finalization_requires_current_bound_state_audits(package, quality, fault):
+    output, slug, _ = package
+    tag = 'preview' if quality == 'preview' else '1080p30'
+    path = output / f'{slug}_{quality}_state_audit.json'
+    receipt = json.loads(path.read_text())
+    if fault == 'missing':
+        path.unlink()
+    elif fault == 'changed_states':
+        write_json(output / f'{slug}_{tag}_states.json', [])
+    elif fault == 'storage_hash':
+        path = output / f'{slug}_{tag}_storage.json'
+        storage = json.loads(path.read_text())
+        storage.pop('scene_states_sha256')
+        write_json(path, storage)
+    else:
+        if fault == 'old_version':
+            receipt.pop('verification_version')
+        else:
+            receipt[fault] = 'failed' if fault == 'status' else 'stale hash'
+        write_json(path, receipt)
+    with pytest.raises(ValueError, match=f'{quality}.*state audit'):
+        finalize_film.main()
+    assert not (output / 'source_snapshot').exists()
+    assert not (output / f'{slug}_manifest.json').exists()
+
+
+@pytest.mark.parametrize('package', ['07'], indirect=True)
+def test_covariate_manifest_retains_both_state_audits(package):
+    output, slug, _ = package
+    finalize_film.main()
+    manifest = json.loads((output / f'{slug}_manifest.json').read_text())
+    assert manifest['state_audits'] == {
+        q: json.loads((output / f'{slug}_{q}_state_audit.json').read_text()) for q in ('preview', 'final')
+    }

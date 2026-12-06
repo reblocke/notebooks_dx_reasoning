@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# These teaching fixtures are byte-identified against the supplied packet.
+animations/data/covariate_adjustment/*.csv -text whitespace=cr-at-eol
+animations/data/covariate_adjustment/*.json text eol=lf
+animations/data/covariate_adjustment/verify_reference.py text eol=lf

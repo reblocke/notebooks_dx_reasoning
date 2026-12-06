@@ -58,7 +58,7 @@ def test_historical_routes_timing_fixtures_and_source_isolation(goal,tmp_path):
     output=tmp_path/'output';output.mkdir()
     for name in input_names(film.slug,True):(output/name).write_text('synthetic input')
     binding=capture_render_sources(ROOT,output,film.slug,film.scene,True,'preview')
-    snapshot=Path(binding['snapshot']);record=json.loads((snapshot/'render_sources.json').read_text())
+    snapshot=output/binding['snapshot'];record=json.loads((snapshot/'render_sources.json').read_text())
     assert record['source_sha256'][film.fixture_path]==film.fixture_hash
     other=resolve_film('06' if goal=='05' else '05')
     assert other.fixture_path not in record['source_sha256']

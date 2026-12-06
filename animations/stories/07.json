@@ -1,0 +1,653 @@
+[
+  {
+    "id": "CA-01",
+    "title": "How can two centimeters look like six?",
+    "caption": "Everyone starts at a different height.",
+    "beats": [
+      {
+        "view": "height_base",
+        "speech": [
+          "Imagine a treatment that makes every adult exactly two centimeters taller.",
+          "How could a randomized trial possibly report a difference of six?"
+        ]
+      },
+      {
+        "view": "height_stable",
+        "speech": [
+          "Start with eight adults. The numbers below the dots identify them.",
+          "In this thought experiment, height stays exactly the same with usual care.",
+          "The hollow rings show where each person would be at follow-up."
+        ]
+      },
+      {
+        "view": "height_effect",
+        "speech": [
+          "Only the treatment moves a person, by exactly two centimeters.",
+          "We also assume perfect measurement. Take a moment to see the scale."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-02",
+    "title": "One possible allocation",
+    "caption": "Compare the groups before and after treatment.",
+    "beats": [
+      {
+        "view": "height_assign",
+        "speech": [
+          "Shuffle four people into each arm. Here is one possible assignment.",
+          "Blue circles receive usual care. Amber diamonds receive treatment.",
+          "Who was taller to begin with?"
+        ]
+      },
+      {
+        "view": "height_basemeans",
+        "speech": [
+          "The control group averages one hundred seventy centimeters.",
+          "The treatment group already averages four centimeters more."
+        ]
+      },
+      {
+        "view": "height_follow",
+        "speech": [
+          "Now the treated people move up two centimeters. The controls stay put.",
+          "The final group difference is six. Four centimeters were there at baseline."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-03",
+    "title": "Subtract each person’s starting height",
+    "caption": "The gap left after subtraction is the difference in change.",
+    "beats": [
+      {
+        "view": "height_pair",
+        "speech": [
+          "Look at the distance from each starting height to its follow-up dot.",
+          "Follow one person through the next move."
+        ]
+      },
+      {
+        "view": "height_res",
+        "speech": [
+          "Subtract each person's starting height. The vertical axis now shows change.",
+          "All four controls land on zero. All four treated people land on plus two."
+        ]
+      },
+      {
+        "view": "height_adjusted",
+        "speech": [
+          "Everyone is still here, with the same assignment.",
+          "Six minus the four-centimeter head start gives the two-centimeter effect."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-04",
+    "title": "What if the shuffle had gone differently?",
+    "caption": "One estimate per balanced assignment.",
+    "beats": [
+      {
+        "view": "height_other",
+        "speech": [
+          "Keep the same adults and change which four receive treatment.",
+          "A different starting mix gives a different raw comparison."
+        ]
+      },
+      {
+        "view": "height_exact",
+        "speech": [
+          "There are seventy equally likely ways to assign four of these eight adults.",
+          "Each stack counts assignments that give the same estimate.",
+          "The raw estimates spread out on both sides of plus two."
+        ]
+      },
+      {
+        "view": "height_exact_adj",
+        "speech": [
+          "After baseline subtraction, every assignment gives exactly plus two.",
+          "Both rules average the true effect.",
+          "Perfect prediction removes all spread here."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-05",
+    "title": "A trial with an imperfect forecast",
+    "caption": "Sixteen synthetic adults • 12-week systolic blood pressure",
+    "beats": [
+      {
+        "view": "bp_base",
+        "speech": [
+          "Now consider sixteen people with different starting blood pressures.",
+          "Our outcome is systolic pressure after twelve weeks, in millimeters of mercury."
+        ]
+      },
+      {
+        "view": "bp_observed",
+        "speech": [
+          "In this constructed example, treatment lowers each person's pressure by five.",
+          "We see only the follow-up pressure under the treatment each person received."
+        ]
+      },
+      {
+        "view": "bp_raw",
+        "speech": [
+          "Here is one deliberately chosen assignment, eight people in each arm.",
+          "The treated group ends a little higher, by about one point one two.",
+          "How much of this group difference could we have forecast at baseline?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-06",
+    "title": "How strongly does baseline predict follow-up?",
+    "caption": "Predict the average untreated follow-up pressure at a given baseline.",
+    "beats": [
+      {
+        "view": "bp_scatter",
+        "speech": [
+          "Look inside the simulation for a moment. Each dot shows untreated follow-up.",
+          "Only in this synthetic world do we know that value for all sixteen people."
+        ]
+      },
+      {
+        "view": "bp_diagonal",
+        "speech": [
+          "The diagonal predicts a follow-up measurement identical to baseline.",
+          "Subtracting the whole baseline value gives it that one-for-one weight."
+        ]
+      },
+      {
+        "view": "bp_slope",
+        "speech": [
+          "Our simple forecast moves six tenths of a unit per unit of baseline.",
+          "For a baseline of one seventy-five, it predicts one sixty-three.",
+          "An extreme reading predicts a less extreme average, with individual scatter."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-07",
+    "title": "Subtract a forecast of usual-care pressure",
+    "caption": "Each residual is an observed pressure minus a baseline forecast.",
+    "beats": [
+      {
+        "view": "bp_single_pairs",
+        "speech": [
+          "Back in the observed trial, the hollow ring is a forecast for each person.",
+          "The filled marker shows what happened. The gap between them has a sign."
+        ]
+      },
+      {
+        "view": "bp_single_res",
+        "speech": [
+          "For each person, take the observed pressure and subtract the forecast.",
+          "The axis now shows that remainder in millimeters of mercury."
+        ]
+      },
+      {
+        "view": "bp_single_est",
+        "speech": [
+          "The group difference is now minus zero point zero two, very close to zero.",
+          "A remainder includes treatment and whatever the forecast missed.",
+          "A single person's remainder cannot tell us their individual treatment effect."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-08",
+    "title": "A richer baseline forecast",
+    "caption": "The forecast changes while assignments and observed outcomes stay fixed.",
+    "beats": [
+      {
+        "view": "bp_single_pairs",
+        "speech": [
+          "Could we predict more before assignment? Bring back the observed pressures.",
+          "Home readings or medication history could be useful in a real trial."
+        ]
+      },
+      {
+        "view": "bp_rich_pairs",
+        "speech": [
+          "Here we use one constructed extra baseline feature as a stand-in.",
+          "Watch the hollow rings move while the observed people stay in place."
+        ]
+      },
+      {
+        "view": "bp_rich_spread",
+        "speech": [
+          "Across this simulated cohort, untreated prediction errors have less spread.",
+          "The typical spread, measured as a standard deviation, falls from sixteen to twelve.",
+          "An individual forecast can still miss by more than before."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-09",
+    "title": "Follow the same people onto the residual scale",
+    "caption": "The observed group difference changes when we subtract each forecast.",
+    "beats": [
+      {
+        "view": "bp_rich_pairs",
+        "speech": [
+          "For each person, we have a twelve-week pressure and a baseline forecast.",
+          "Follow one filled marker and its hollow prediction ring."
+        ]
+      },
+      {
+        "view": "bp_rich_res",
+        "speech": [
+          "Slide each ring to zero and carry its observed pressure with it.",
+          "The remaining height is observed minus predicted pressure.",
+          "The groups and their weights stay exactly the same."
+        ]
+      },
+      {
+        "view": "bp_estimates",
+        "speech": [
+          "The raw group difference was plus one point one two.",
+          "With the single forecast it was almost zero.",
+          "With the richer forecast, minus five point five nine.",
+          "The true effect here is minus five. We chose this assignment to show the move."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-10",
+    "title": "Freeze the forecasts, then assign treatment",
+    "caption": "A person keeps the same forecast through every shuffle.",
+    "beats": [
+      {
+        "view": "bp_neutral_scores",
+        "speech": [
+          "Rewind to just before randomization. Give each person their fixed forecast.",
+          "We can choose any common rule that uses only pretreatment information."
+        ]
+      },
+      {
+        "view": "bp_assign_scores",
+        "speech": [
+          "Now shuffle people into two groups of eight. The forecast stays with the person.",
+          "In this assignment, the treatment group's average forecast is higher."
+        ]
+      },
+      {
+        "view": "bp_swap_scores",
+        "speech": [
+          "Swap the two groups. Every person keeps exactly the same forecast.",
+          "The treatment group's forecast is now lower by exactly the same amount."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-11",
+    "title": "Why does the average estimate stay the same?",
+    "caption": "Average over assignments to the same people.",
+    "beats": [
+      {
+        "view": "proof_identity",
+        "speech": [
+          "The adjusted group difference is the observed gap minus the forecast gap.",
+          "Subtract the forecast gap of six point seven one",
+          "from the observed gap of plus one point one two."
+        ]
+      },
+      {
+        "view": "proof_pair",
+        "speech": [
+          "Every balanced assignment has an equally likely partner with the arms swapped.",
+          "One forecast gap is positive and the other is its exact negative.",
+          "These cancel when we average over assignments."
+        ]
+      },
+      {
+        "view": "proof_expectation",
+        "speech": [
+          "Now average the whole subtraction. The raw comparison averages the true effect.",
+          "The forecast gap averages zero, so the adjusted comparison has the same center.",
+          "This argument still works when different people have different treatment effects."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-12",
+    "title": "What if the forecast points the wrong way?",
+    "caption": "A fixed forecast can increase the spread of the estimates.",
+    "beats": [
+      {
+        "view": "bp_reverse_pairs",
+        "speech": [
+          "Suppose our forecast runs in reverse. It predicts lower follow-up pressure",
+          "for people whose higher baseline usually predicts higher pressure.",
+          "Watch what happens when we subtract that prediction."
+        ]
+      },
+      {
+        "view": "bp_reverse_res",
+        "speech": [
+          "The residuals spread out. We have added noise to the comparison.",
+          "Yet swapping the arms still reverses the fixed forecast gap."
+        ]
+      },
+      {
+        "view": "bp_reverse_summary",
+        "speech": [
+          "Over all assignments the average estimate is still minus five.",
+          "The wrong-direction rule gives a standard error above fourteen,",
+          "compared with ten for the raw difference. Forecast quality matters for precision."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-13",
+    "title": "When is it reasonable to fit a model?",
+    "caption": "Prespecify how the primary comparison will be made.",
+    "beats": [
+      {
+        "view": "planned",
+        "speech": [
+          "Our exact argument used a forecast fixed before assignment.",
+          "Real trials can specify the method up front and fit it after outcomes arrive."
+        ]
+      },
+      {
+        "view": "planned_fit",
+        "speech": [
+          "The analyst might estimate how much weight to give baseline pressure.",
+          "That fitted coefficient uses trial data. Its guarantees and standard errors",
+          "depend on the method and the randomization design."
+        ]
+      },
+      {
+        "view": "selective",
+        "speech": [
+          "Now consider choosing among models after looking at their treatment results.",
+          "Reporting the one with the most favorable result introduces selection.",
+          "Reading the prespecified analysis plan helps distinguish these situations."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-14",
+    "title": "Repeat the trial with the same sixteen people",
+    "caption": "One allocation contributes one estimate to each distribution.",
+    "beats": [
+      {
+        "view": "bp_drop_demo",
+        "speech": [
+          "Start with the original assignment. Place each group difference on the effect axis.",
+          "Those small marks represent estimates from a whole trial."
+        ]
+      },
+      {
+        "view": "bp_drop_counter",
+        "speech": [
+          "Reassign treatment. Each person now reveals the outcome for that assignment.",
+          "Here the richer estimate is minus sixteen point three eight,",
+          "even farther from the truth than the raw minus fifteen point seven four."
+        ]
+      },
+      {
+        "view": "bp_hist",
+        "speech": [
+          "Now count every balanced assignment, all twelve thousand eight hundred seventy.",
+          "The panels use the same bins, scale, and people.",
+          "Each distribution centers on minus five.",
+          "The richer forecast gives a narrower distribution despite that last example."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-15",
+    "title": "How much precision did we gain?",
+    "caption": "Here, statistical information is the reciprocal of the estimate’s variance.",
+    "beats": [
+      {
+        "view": "eff_people",
+        "speech": [
+          "First look at the spread between people in the synthetic untreated cohort.",
+          "The unadjusted standard deviation is twenty.",
+          "The two residual spreads are sixteen and twelve."
+        ]
+      },
+      {
+        "view": "eff_estimates",
+        "speech": [
+          "Now look at the estimates across assignments.",
+          "Their standard errors are ten, eight and six.",
+          "Here each standard error is half the corresponding untreated spread."
+        ]
+      },
+      {
+        "view": "eff_info",
+        "speech": [
+          "The variances are one hundred, sixty-four and thirty-six.",
+          "The rich estimate has forty percent lower standard error",
+          "and sixty-four percent lower variance.",
+          "That gives about two point seven eight times the statistical information."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-16",
+    "title": "What might a trial report show?",
+    "caption": "A separate hypothetical trial • 100 participants per arm",
+    "beats": [
+      {
+        "view": "ci_raw",
+        "speech": [
+          "Imagine a hundred people in each group with the same variability.",
+          "For illustration, put both estimates at minus five. Draw an approximate",
+          "ninety-five percent interval around the raw estimate. Its upper end crosses zero."
+        ]
+      },
+      {
+        "view": "ci_rich",
+        "speech": [
+          "The rich adjustment gives a narrower interval. Its upper end is below zero.",
+          "The intervals use a normal approximation. These are illustrative numbers,",
+          "separate from the exact randomizations of our sixteen people."
+        ]
+      },
+      {
+        "view": "ci_read",
+        "speech": [
+          "An interval crossing zero in one analysis and excluding it in another",
+          "can arise from a difference in precision alone.",
+          "Ask how the study estimated the effect and its uncertainty."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-17",
+    "title": "Which effect are we trying to estimate?",
+    "caption": "The estimand specifies the population, outcome, and comparison.",
+    "beats": [
+      {
+        "view": "target",
+        "speech": [
+          "Return to our sixteen participants and their twelve-week pressures.",
+          "Ask what the average pressure would be if everyone received treatment,",
+          "and what it would be if everyone received control."
+        ]
+      },
+      {
+        "view": "target_method",
+        "speech": [
+          "Their difference is the causal target, called the estimand.",
+          "An estimator is a rule for learning about that target from the observed trial.",
+          "Different rules can give different numbers in the same trial."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-18",
+    "title": "Use the same patients twice",
+    "caption": "Standardization averages predictions over one common cohort.",
+    "beats": [
+      {
+        "view": "std_offsets",
+        "speech": [
+          "Use the rich baseline forecast again. In each randomized arm,",
+          "measure the average gap between observed and predicted pressure.",
+          "Those two offsets come from the outcomes observed in each randomized arm."
+        ]
+      },
+      {
+        "view": "std_grid",
+        "speech": [
+          "Add the control offset to every person's forecast.",
+          "Then do the same with the treatment offset.",
+          "Both prediction sets contain the same sixteen people, with equal weights.",
+          "The two sets of model predictions describe hypothetical assignments."
+        ]
+      },
+      {
+        "view": "std_means",
+        "speech": [
+          "Average each set. The difference is minus five point five nine,",
+          "exactly the rich residual contrast in this simple additive model.",
+          "The randomized controls supplied the control offset."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-19",
+    "title": "Which odds ratio does the report give?",
+    "caption": "A separate binary outcome • two equally common risk strata",
+    "beats": [
+      {
+        "view": "or_strata",
+        "speech": [
+          "Consider a different outcome, an event that either happens or does not.",
+          "Half the population is in each of two baseline risk strata in both arms.",
+          "Within each stratum, treatment multiplies the odds of the event by one half."
+        ]
+      },
+      {
+        "view": "or_pool",
+        "speech": [
+          "Average the two control risks to get thirty-five percent.",
+          "Average the two treatment risks to get about twenty-four percent.",
+          "Convert those two population risks to odds, then take their ratio."
+        ]
+      },
+      {
+        "view": "or_result",
+        "speech": [
+          "The population odds ratio is about zero point five nine.",
+          "The within-stratum odds ratio is one half. The risk mix was identical.",
+          "A trial report needs to say which of these questions it answers."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-20",
+    "title": "What happened after randomization?",
+    "caption": "Conditioning on events caused by treatment can change the comparison.",
+    "beats": [
+      {
+        "view": "causal_base",
+        "speech": [
+          "A baseline measurement is already determined when treatment is assigned.",
+          "Adherence or later care can themselves be influenced by treatment."
+        ]
+      },
+      {
+        "view": "causal_mediator",
+        "speech": [
+          "Part of the assignment effect can pass through adherence.",
+          "Restricting the analysis to adherent people can also select different kinds",
+          "of participants from each arm. That can bias the assignment comparison."
+        ]
+      },
+      {
+        "view": "causal_report",
+        "speech": [
+          "A study may ask a separate question about adherence using a suitable causal method.",
+          "For the total assignment effect, keep the original comparison in view."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-21",
+    "title": "Five questions to take to a trial report",
+    "caption": "Read the analysis plan alongside the reported estimate.",
+    "beats": [
+      {
+        "view": "check_target",
+        "speech": [
+          "Which people, outcome and treatment comparison does the report describe?",
+          "Which prognostic information was measured before assignment?"
+        ]
+      },
+      {
+        "view": "check_method",
+        "speech": [
+          "When was the analysis rule chosen?",
+          "Look for a plan made before comparative results were known.",
+          "Why should the variables predict the outcome? Does the method suit the design?"
+        ]
+      },
+      {
+        "view": "check_uncertainty",
+        "speech": [
+          "Finally, how did the investigators calculate and report uncertainty?",
+          "A narrower interval is a reason to understand the method.",
+          "Its width alone cannot validate it."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CA-22",
+    "title": "Return to the height trial",
+    "caption": "Randomization supplies the comparison. A good forecast can improve its precision.",
+    "beats": [
+      {
+        "view": "height_adjusted",
+        "speech": [
+          "Return to the eight adults. Baseline height explains their head start.",
+          "Subtracting that head start leaves two centimeters in every assignment."
+        ]
+      },
+      {
+        "view": "bp_hist_close",
+        "speech": [
+          "Blood pressure is harder to predict. Across all balanced assignments,",
+          "the raw and richly adjusted estimates still average minus five.",
+          "The rich forecast narrows the spread from ten to six."
+        ]
+      },
+      {
+        "view": "closing",
+        "speech": [
+          "When you read a trial, ask what was predicted and what was compared.",
+          "Randomization gives the comparison its basis.",
+          "A good baseline forecast can make it more precise."
+        ]
+      }
+    ]
+  }
+]

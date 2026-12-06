@@ -1,5 +1,6 @@
 """Explicit routes and approved scientific input identities. No scene imports."""
 from dataclasses import dataclass, replace
+import re
 
 
 LEGACY_FIXTURE_HASH = 'd4204afd2e4ee8e8bcac9cd6d5842a4dbe172932a250930516d5f62b1922407b'
@@ -62,8 +63,20 @@ for previous in HISTORICAL_CLINICAL.values():
     FILMS[previous.goal, previous.cut] = revision
 
 
+CA_DATA = 'data/covariate_adjustment/'
+FILMS['07', 'clinical'] = Film(
+    '07', 'clinical', '07_covariate_adjustment_clinical_v1',
+    'clinical_covariate_adjustment.py', 'ClinicalCovariateAdjustment', 'core.story07_clinical',
+    CA_DATA + 'files.json', '198562a875d723b484eb3b0e67fc92bb7325f2aa3d4f14678a4b4195c9d84bbe',
+    tuple(CA_DATA + name for name in ('bp_participants.csv', 'height_participants.csv',
+                                       'expected_results.json', 'verify_reference.py', 'README.md'))
+    + ('stories/07.json', 'stories/07_notes.md', 'core/adjustment_graphics.py',
+       'core/adjustment_exhibits.py', 'core/speech_timeline.py', 'core/frame_time.py',
+       'scripts/verify_adjustment_states.py'))
+
+
 def resolve_film(goal, cut=None):
-    selected = cut if cut is not None else ('clinical' if goal in ('05', '06') else 'original')
+    selected = cut if cut is not None else ('clinical' if goal in ('05', '06', '07') else 'original')
     try:
         return FILMS[goal, selected]
     except KeyError as exc:
@@ -76,4 +89,8 @@ def film_for_slug(slug):
     for film in FILMS.values():
         if film.slug == slug:
             return film
+    film = FILMS['07', 'clinical']
+    match = re.fullmatch(re.escape(film.slug) + r'__CA-(\d{2})(?:_CA-(\d{2}))?', slug)
+    if match and 1 <= int(match[1]) <= int(match[2] or match[1]) <= 22:
+        return film
     raise ValueError(f'Unregistered film slug: {slug}')

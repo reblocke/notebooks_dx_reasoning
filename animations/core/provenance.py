@@ -62,7 +62,7 @@ def capture_render_sources(root, output, slug, scene, audio_expected, quality):
         record['input_sha256'][name] = digest(snapshot / name)
     manifest = snapshot / MANIFEST
     manifest.write_text(json.dumps(record, indent=2) + '\n')
-    return {'snapshot': str(snapshot), 'manifest_sha256': digest(manifest)}
+    return {'snapshot': str(Path('render_sources') / snapshot.name), 'manifest_sha256': digest(manifest)}
 
 
 def _relative_file(root, relative):
@@ -78,7 +78,13 @@ def verify_render_sources(storage, movie, output, *, slug, scene, audio_expected
     if not isinstance(binding, dict) or storage.get('video_sha256') != digest(movie):
         raise ValueError('Export lacks movie-bound render-time source provenance')
     try:
-        snapshot = Path(binding['snapshot'])
+        recorded = Path(binding['snapshot'])
+        if recorded.is_absolute():
+            # Older receipts include the producing worktree's path to the package.
+            recorded = Path(*recorded.parts[-2:])
+        if recorded.parent != Path('render_sources'):
+            raise ValueError('Render snapshot must be a child of the package render_sources directory')
+        snapshot = _relative_file(Path(output), recorded)
         manifest = snapshot / MANIFEST
         if digest(manifest) != binding['manifest_sha256']:
             raise ValueError('Render source manifest changed after rendering')

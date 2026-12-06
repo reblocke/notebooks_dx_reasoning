@@ -74,6 +74,30 @@ def require_narrated_review(record, *, allow_pending_playback=False):
             raise ValueError(f'Narrated export lacks the required playback/listening pass: {gate}')
 
 
+def require_state_audit(movie, quality, storage):
+    """Bind the audit to the verified export, its frozen sources and the retained state file."""
+    from scripts.verify_adjustment_states import STATE_AUDIT_VERSION
+
+    root = movie.parent
+    message = f'{quality} lacks a current passing state audit for this render'
+    try:
+        receipt = json.loads((root / f'{root.name}_{quality}_state_audit.json').read_text())
+        states_hash = digest(root / f'{movie.stem}_states.json')
+    except (OSError, ValueError) as exc:
+        raise ValueError(message) from exc
+    required = {
+        'verification_version': STATE_AUDIT_VERSION,
+        'status': 'passed',
+        'movie_sha256': storage['video_sha256'],
+        'source_manifest': storage['render_sources']['manifest_sha256'],
+        'states_sha256': states_hash,
+    }
+    if (states_hash != storage.get('scene_states_sha256') or not isinstance(receipt, dict)
+            or any(receipt.get(key) != value for key, value in required.items())):
+        raise ValueError(message)
+    return receipt
+
+
 def require_cut_review(receipt, timing, fps, movie_sha256):
     from core.boundary_review import CUT_REVIEW_VERSION
     stride = fps // timing['grid_fps']
@@ -102,6 +126,7 @@ def main():
     previews={q:json.loads((root/f'{args.slug}_{q}_probe.json').read_text()) for q in ('preview','final')}
     storage = {}
     strict_receipts = {}
+    state_audits = {}
     cut_receipts = {}
     producer_sources = {}
     for q,record in previews.items():
@@ -121,6 +146,11 @@ def main():
                 or timeline.get('expected_duration') != timing['duration_seconds']
                 or timeline.get('frame_count') != frame_count(timing['duration_seconds'], expected_fps)):
             raise ValueError(f'{q} lacks a current strict decode receipt')
+        if timing.get('embedded_captions'):
+            captions = strict.get('embedded_captions', {})
+            if (captions.get('entries') != len(timing['subtitle_intervals'])
+                    or captions.get('sidecar_sha256') != digest(root/f'{args.slug}.srt')):
+                raise ValueError(f'{q} lacks verified embedded English captions')
         if record['full_decode']!='passed' or digest(movie)!=record['sha256']:
             raise ValueError(f'{q} export changed or did not decode')
         if timing.get('speech_timeline_version'):
@@ -141,6 +171,8 @@ def main():
         producer_sources[q] = verify_render_sources(
             storage[q], movie, root, slug=args.slug, scene=args.scene,
             audio_expected=timing.get('audio_expected', False))
+        if args.slug.startswith('07_'):
+            state_audits[q] = require_state_audit(movie, q, storage[q])
         frozen, source_record = producer_sources[q]
         if (source_record['source_sha256'].get(fixture_path) != fixture_hash
                 or digest(frozen/fixture_path) != fixture_hash):
@@ -203,6 +235,8 @@ def main():
              'source_sha256':final_sources['source_sha256'],
              'input_sha256':final_sources['input_sha256'],
              'source_snapshot':str(snapshot), 'review_note':args.review_note}
+    if state_audits:
+        payload['state_audits'] = state_audits
     if cut_receipts:
         payload['cut_review_receipts'] = cut_receipts
     (root/f'{args.slug}_manifest.json').write_text(json.dumps(payload,indent=2)+'\n')

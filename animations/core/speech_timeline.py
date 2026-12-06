@@ -137,8 +137,9 @@ def compile_timeline(slides, record):
                       cues=descriptions, events=events, subtitle_intervals=record['subtitle_intervals'])
 
 
-def prepare(film, root, output, synth=synthesize):
-    slides = json.loads((root / film.storyboard).read_text())
+def prepare(film, root, output, synth=synthesize, *, slides=None):
+    if slides is None:
+        slides = json.loads((root / film.storyboard).read_text())
     audio = output / f'{film.slug}_narration.wav'
     receipt = output / f'{film.slug}_narration_audio.json'
     if audio.exists() or receipt.exists():
